@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Flame, Sliders, TrendingUp, Volume2, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Sliders, TrendingUp, Volume2, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
 import { apiJson, formatPKR, speakBrowserFallback } from '@/lib/api';
 import { DisclaimerBar } from '@/components/Layout';
@@ -10,7 +10,6 @@ export const HistoryPage: React.FC = () => {
   const [data, setData] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // What-If Simulator (A2) state
   const [acDelta, setAcDelta] = useState<number>(-2);
   const [unitsSaved, setUnitsSaved] = useState<number>(1);
   const [whatIf, setWhatIf] = useState<any | null>(null);
@@ -44,7 +43,7 @@ export const HistoryPage: React.FC = () => {
   if (loading || !data) {
     return (
       <div className="space-y-5">
-        <div className="h-56 animate-pulse rounded-lg bg-surface border border-border" />
+        <div className="h-52 animate-pulse rounded-lg bg-surface border border-border" />
         <div className="h-64 animate-pulse rounded-lg bg-surface border border-border" />
       </div>
     );
@@ -65,44 +64,48 @@ export const HistoryPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">{t('historyTitle')}</h1>
-        <p className="text-muted">12-month usage trend, Slab Guard month-end projection, and What-If Simulator.</p>
+    <div className="space-y-8">
+      <header className="space-y-1.5">
+        <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+          12-Month Analytics · Slab Guard · Projections
+        </p>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">{t('historyTitle')}</h1>
       </header>
 
-      {/* Slab Guard Card */}
-      <section className="rounded-lg border-2 border-primary/30 bg-surface p-6 shadow-card space-y-4">
+      {/* Slab Guard — Refined Editorial Card */}
+      <section className="rounded-lg border border-border bg-surface p-6 shadow-card space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-major/15 px-3 py-0.5 text-xs font-bold text-major">
-              <Flame className="h-3.5 w-3.5" />
-              <span>SLAB GUARD · PROJECTION</span>
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-major">
+              <span className="h-2 w-2 rounded-full bg-major" />
+              <span>Slab Guard · Month-End Projection</span>
             </div>
-            <h2 className="font-display text-2xl font-extrabold text-ink">
-              Projected: <span className="num text-primary">{sg.projected_units} units</span>{' '}
-              <span className="text-base font-semibold text-muted">
-                (Next cliff: <span className="num">{sg.next_threshold}</span> units)
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
+              Projected <span className="font-mono text-primary num">{sg.projected_units} u</span>{' '}
+              <span className="font-sans text-sm font-normal text-muted">
+                against <span className="font-mono text-ink num">{sg.next_threshold} u</span> cliff
               </span>
             </h2>
-            <p className="text-sm text-muted">{lang === 'ur' ? sg.assumptions_ur : sg.assumptions_en}</p>
+            <p className="text-[13.5px] text-muted max-w-2xl">
+              {lang === 'ur' ? sg.assumptions_ur : sg.assumptions_en}
+            </p>
           </div>
           <button
             type="button"
             onClick={speakSlabGuard}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-md border border-border bg-bg px-4 text-sm font-bold text-ink hover:border-primary"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-border bg-bg px-4 text-[13px] font-medium text-ink hover:border-primary/40 transition-colors"
           >
-            <Volume2 className="h-4 w-4 text-primary" /> Speak Alert
+            <Volume2 className="h-3.5 w-3.5 text-primary" /> Speak Alert
           </button>
         </div>
 
-        {/* Animated Gauge Bar */}
+        {/* Hairline Progress Bar */}
         <div className="space-y-2">
-          <div className="flex justify-between text-xs font-bold text-muted num">
-            <span>Used: {sg.current_units} units ({sg.days_elapsed} days)</span>
+          <div className="flex justify-between text-[12px] text-muted font-mono num">
+            <span>Used: {sg.current_units} u ({sg.days_elapsed} days)</span>
             <span>{pctToThresh}% of {sg.next_threshold} cliff</span>
           </div>
-          <div className="h-5 w-full overflow-hidden rounded-full bg-bg border border-border">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-bg border border-border">
             <div
               style={{ width: `${pctToThresh}%`, transition: 'width 600ms ease-out' }}
               className={`h-full rounded-full ${
@@ -112,128 +115,126 @@ export const HistoryPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-          <div className="rounded-md bg-bg p-3 border border-border">
-            <div className="text-xs text-muted">Units Left to Cliff</div>
-            <div className="font-display text-xl font-extrabold text-ink num">{sg.units_to_threshold}</div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-border pt-4">
+          <div>
+            <div className="text-[11.5px] uppercase tracking-wider text-muted">Units Left</div>
+            <div className="mt-1 font-mono text-xl font-semibold text-ink num">{sg.units_to_threshold}</div>
           </div>
-          <div className="rounded-md bg-bg p-3 border border-border">
-            <div className="text-xs text-muted">Days Remaining</div>
-            <div className="font-display text-xl font-extrabold text-ink num">{sg.remaining_days}</div>
+          <div>
+            <div className="text-[11.5px] uppercase tracking-wider text-muted">Days Left</div>
+            <div className="mt-1 font-mono text-xl font-semibold text-ink num">{sg.remaining_days}</div>
           </div>
-          <div className="rounded-md bg-bg p-3 border border-border">
-            <div className="text-xs text-muted">Reduce Daily By</div>
-            <div className="font-display text-xl font-extrabold text-critical num">
-              {sg.daily_reduction_needed ? `${sg.daily_reduction_needed} u/day` : '0 u/day'}
+          <div>
+            <div className="text-[11.5px] uppercase tracking-wider text-muted">Daily Trim</div>
+            <div className="mt-1 font-mono text-xl font-semibold text-critical num">
+              {sg.daily_reduction_needed ? `${sg.daily_reduction_needed} u/d` : '0 u/d'}
             </div>
           </div>
-          <div className="rounded-md bg-bg p-3 border border-border">
-            <div className="text-xs text-muted">Projected Bill</div>
-            <div className="font-display text-xl font-extrabold text-primary num">
+          <div>
+            <div className="text-[11.5px] uppercase tracking-wider text-muted">Projected Bill</div>
+            <div className="mt-1 font-mono text-xl font-semibold text-primary num">
               {formatPKR(sg.projected_bill_pkr)}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 200 kWh Protected Consumer Tariff Monitor (inspired by WTQ Utility Bill Decoder) */}
+      {/* 200 kWh Protected Consumer Tariff Cliff Monitor */}
       {data.trend && (
-        <section
-          className={`rounded-lg border-2 p-5 shadow-card space-y-4 ${
-            data.trend.protected_status === 'PROTECTED'
-              ? 'border-ok/50 bg-ok/10'
-              : 'border-critical/40 bg-critical/5'
-          }`}
-        >
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-0.5 text-xs font-extrabold border border-border">
-                <span className={data.trend.protected_status === 'PROTECTED' ? 'text-ok' : 'text-critical'}>
-                  ● {data.trend.protected_status} CONSUMER STATUS
-                </span>
-              </div>
-              <h2 className="font-display text-xl font-extrabold text-ink">
-                200 kWh Protected Tariff Cliff Monitor
+        <section className="rounded-lg border border-border bg-surface p-6 shadow-subtle space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <div>
+              <h2 className="font-serif text-xl font-semibold text-ink">
+                200 kWh Protected Tariff Monitor
               </h2>
-              <p className="text-sm text-muted">
-                In Pakistan, households staying at or below <strong className="num text-ink">200 kWh</strong> for 6
-                consecutive months qualify for lower Protected slab rates. Crossing 200 kWh shifts the household into
-                Unprotected slabs.
+              <p className="text-[13.5px] text-muted mt-0.5">
+                Staying ≤ <span className="font-mono text-ink num">200 kWh</span> for 6 consecutive months preserves Protected slab pricing.
               </p>
             </div>
+            <span
+              className={`inline-flex items-center gap-1.5 text-[12px] font-semibold ${
+                data.trend.protected_status === 'PROTECTED' ? 'text-ok' : 'text-critical'
+              }`}
+            >
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  data.trend.protected_status === 'PROTECTED' ? 'bg-ok' : 'bg-critical'
+                }`}
+              />
+              {data.trend.protected_status}
+            </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="rounded-md bg-surface p-3 border border-border">
-              <div className="text-xs text-muted">Subsidy Status</div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-border pt-4">
+            <div>
+              <div className="text-[11.5px] uppercase tracking-wider text-muted">Status</div>
               <div
-                className={`font-display text-lg font-extrabold ${
+                className={`mt-1 text-[15px] font-semibold ${
                   data.trend.protected_status === 'PROTECTED' ? 'text-ok' : 'text-critical'
                 }`}
               >
                 {data.trend.protected_status}
               </div>
             </div>
-            <div className="rounded-md bg-surface p-3 border border-border">
-              <div className="text-xs text-muted">Months &gt; 200 kWh</div>
-              <div className="font-display text-lg font-extrabold text-ink num">
+            <div>
+              <div className="text-[11.5px] uppercase tracking-wider text-muted">Months &gt; 200 u</div>
+              <div className="mt-1 font-mono text-[15px] font-semibold text-ink num">
                 {data.trend.months_over_200} / {series.length}
               </div>
             </div>
-            <div className="rounded-md bg-surface p-3 border border-border">
-              <div className="text-xs text-muted">12-Mo Average</div>
-              <div className="font-display text-lg font-extrabold text-primary num">
+            <div>
+              <div className="text-[11.5px] uppercase tracking-wider text-muted">12-Mo Average</div>
+              <div className="mt-1 font-mono text-[15px] font-semibold text-primary num">
                 {data.trend.avg_units} u
               </div>
             </div>
-            <div className="rounded-md bg-surface p-3 border border-border">
-              <div className="text-xs text-muted">Peak Month</div>
-              <div className="font-display text-lg font-extrabold text-ink num">
-                {data.trend.peak_month?.month} ({data.trend.peak_month?.units} u)
+            <div>
+              <div className="text-[11.5px] uppercase tracking-wider text-muted">Peak Month</div>
+              <div className="mt-1 font-mono text-[15px] font-semibold text-ink num">
+                {data.trend.peak_month?.month} ({data.trend.peak_month?.units}u)
               </div>
             </div>
           </div>
         </section>
       )}
 
-      {/* 12-Month SVG Bar Chart + Why is it high? */}
+      {/* 12-Month Chart + Drivers */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-7 rounded-lg border border-border bg-surface p-5 shadow-card space-y-4">
-          <div className="flex items-center justify-between">
+        <section className="lg:col-span-7 rounded-lg border border-border bg-surface p-6 shadow-subtle space-y-4">
+          <div className="flex items-baseline justify-between">
             <div className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5 text-primary" />
-              <h3 className="font-display text-lg font-bold text-ink">12-Month Usage (kWh)</h3>
+              <TrendingUp className="h-4 w-4 text-primary" />
+              <h3 className="font-serif text-lg font-semibold text-ink">12-Month Usage (kWh)</h3>
             </div>
-            <span className="text-xs font-semibold text-muted num">Median: {data.trend?.median_units} u</span>
+            <span className="font-mono text-[12px] text-muted num">Median {data.trend?.median_units} u</span>
           </div>
 
           <div className="w-full overflow-x-auto" dir="ltr">
             <svg viewBox="0 0 600 220" className="w-full min-w-[440px] h-52" role="img" aria-label="12-month electricity usage bar chart">
-              {/* 200-unit slab threshold line */}
               <line
                 x1="20"
                 x2="580"
                 y1={190 - (200 / maxUnits) * 160}
                 y2={190 - (200 / maxUnits) * 160}
                 stroke="var(--major)"
-                strokeDasharray="5 5"
-                strokeWidth="1.5"
+                strokeDasharray="4 4"
+                strokeWidth="1.25"
               />
               <text
                 x="568"
                 y={184 - (200 / maxUnits) * 160}
                 textAnchor="end"
                 fill="var(--major)"
-                fontSize="11"
-                fontWeight="700"
+                fontSize="10.5"
+                fontWeight="600"
               >
                 200u slab
               </text>
 
               {series.map((s: any, idx: number) => {
-                const bw = 34;
-                const gap = 12;
-                const x = 24 + idx * (bw + gap);
+                const bw = 30;
+                const gap = 16;
+                const x = 26 + idx * (bw + gap);
                 const h = Math.max(8, (s.units / maxUnits) * 160);
                 const y = 190 - h;
                 return (
@@ -244,10 +245,10 @@ export const HistoryPage: React.FC = () => {
                       width={bw}
                       height={h}
                       rx="6"
-                      fill={s.is_current ? 'var(--critical)' : 'var(--primary)'}
-                      opacity={s.is_current ? 1 : 0.78}
+                      fill={s.is_current ? 'var(--critical)' : s.units <= 200 ? 'var(--ok)' : 'var(--primary)'}
+                      opacity={s.is_current ? 0.95 : 0.72}
                     />
-                    <text x={x + bw / 2} y={y - 5} textAnchor="middle" fill="var(--ink)" fontSize="10" fontWeight="700">
+                    <text x={x + bw / 2} y={y - 6} textAnchor="middle" fill="var(--ink)" fontSize="10" fontWeight="600">
                       {s.units}
                     </text>
                     <text x={x + bw / 2} y="208" textAnchor="middle" fill="var(--muted)" fontSize="10">
@@ -260,49 +261,48 @@ export const HistoryPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Why is it high? drivers */}
-        <section className="lg:col-span-5 rounded-lg border border-border bg-surface p-5 shadow-card space-y-3">
-          <h3 className="font-display text-lg font-bold text-ink">Why is it high?</h3>
-          <ul className="space-y-2.5">
-            {(drivers || []).map((d: string, i: number) => (
-              <li key={i} className="flex items-start gap-2.5 rounded-md bg-bg p-3 text-sm text-ink border border-border">
-                <AlertTriangle className="h-4 w-4 text-major shrink-0 mt-0.5" />
-                <span>{d}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="pt-2">
-            <Link
-              to="/verdict/bill-demo-nov-red"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-primary-tint px-4 text-sm font-bold text-primary hover:bg-primary hover:text-primary-on transition-colors"
-            >
-              Inspect Nov 2026 Audit →
-            </Link>
+        <section className="lg:col-span-5 rounded-lg border border-border bg-surface p-6 shadow-subtle flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <h3 className="font-serif text-lg font-semibold text-ink">Why is it high?</h3>
+            <ul className="divide-y divide-border">
+              {(drivers || []).map((d: string, i: number) => (
+                <li key={i} className="py-3 first:pt-0 last:pb-0 text-[13.5px] leading-relaxed text-ink/90">
+                  {d}
+                </li>
+              ))}
+            </ul>
           </div>
+          <Link
+            to="/verdict/bill-demo-nov-red"
+            className="inline-flex min-h-[40px] items-center justify-between rounded-full border border-border bg-bg px-4 text-[13px] font-medium text-primary hover:border-primary/40 transition-colors"
+          >
+            <span>Inspect November Audit</span>
+            <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+          </Link>
         </section>
       </div>
 
       {/* A2: What-If Simulator */}
-      <section className="rounded-lg border border-border bg-surface p-6 shadow-card space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <section className="rounded-lg border border-border bg-surface p-6 shadow-subtle space-y-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <div className="flex items-center gap-2">
-              <Sliders className="h-5 w-5 text-primary" />
-              <h2 className="font-display text-xl font-bold text-ink">{t('whatIfTitle')}</h2>
+              <Sliders className="h-4 w-4 text-primary" />
+              <h2 className="font-serif text-xl font-semibold text-ink">{t('whatIfTitle')}</h2>
             </div>
-            <p className="text-sm text-muted">{t('whatIfSubtitle')}</p>
+            <p className="text-[13.5px] text-muted mt-0.5">{t('whatIfSubtitle')}</p>
           </div>
-          <span className="rounded-full bg-primary-tint px-3 py-1 text-xs font-bold text-primary">
-            Engine Projection · SAMPLE
-          </span>
+          <span className="font-mono text-[11.5px] text-muted">Engine Projection · SAMPLE</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div className="space-y-5">
             <div>
-              <div className="flex justify-between text-sm font-semibold mb-1.5">
-                <label htmlFor="ac-slider">AC usage change (hours/day)</label>
-                <span className="font-bold text-primary num">{acDelta > 0 ? `+${acDelta}` : acDelta} hrs/day</span>
+              <div className="flex justify-between text-[13.5px] mb-2">
+                <label htmlFor="ac-slider" className="font-medium text-ink">AC usage change</label>
+                <span className="font-mono font-semibold text-primary num">
+                  {acDelta > 0 ? `+${acDelta}` : acDelta} hrs/day
+                </span>
               </div>
               <input
                 id="ac-slider"
@@ -312,14 +312,14 @@ export const HistoryPage: React.FC = () => {
                 step={0.5}
                 value={acDelta}
                 onChange={(e) => setAcDelta(Number(e.target.value))}
-                className="w-full h-3 accent-primary cursor-pointer"
+                className="w-full h-1.5 accent-primary cursor-pointer"
               />
             </div>
 
             <div>
-              <div className="flex justify-between text-sm font-semibold mb-1.5">
-                <label htmlFor="save-slider">Extra units saved per day (fans/lights/iron)</label>
-                <span className="font-bold text-ok num">-{unitsSaved} u/day</span>
+              <div className="flex justify-between text-[13.5px] mb-2">
+                <label htmlFor="save-slider" className="font-medium text-ink">Extra daily savings</label>
+                <span className="font-mono font-semibold text-ok num">-{unitsSaved} u/day</span>
               </div>
               <input
                 id="save-slider"
@@ -329,30 +329,30 @@ export const HistoryPage: React.FC = () => {
                 step={0.5}
                 value={unitsSaved}
                 onChange={(e) => setUnitsSaved(Number(e.target.value))}
-                className="w-full h-3 accent-primary cursor-pointer"
+                className="w-full h-1.5 accent-primary cursor-pointer"
               />
             </div>
           </div>
 
           {whatIf && (
-            <div className="rounded-md border border-border bg-bg p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted">Projected Monthly Units</span>
-                <span className="font-display text-2xl font-extrabold text-ink num whitespace-nowrap">
+            <div className="rounded-md border border-border bg-bg/60 p-5 space-y-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[12px] uppercase tracking-wider text-muted">Projected Units</span>
+                <span className="font-mono text-xl font-semibold text-ink num whitespace-nowrap">
                   {whatIf.projected_units} u{' '}
-                  <span className="text-sm font-semibold text-muted">(from {whatIf.base_units} u)</span>
+                  <span className="text-xs font-normal text-muted">(from {whatIf.base_units} u)</span>
                 </span>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted">Projected Bill</span>
-                <span className="font-display text-2xl font-extrabold text-primary num">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-[12px] uppercase tracking-wider text-muted">Projected Bill</span>
+                <span className="font-mono text-xl font-semibold text-primary num">
                   {formatPKR(whatIf.projected_bill_pkr)}
                 </span>
               </div>
-              <div className="flex items-center justify-between border-t border-border pt-2">
-                <span className="text-sm font-semibold text-ink">Estimated Monthly Difference</span>
+              <div className="flex items-baseline justify-between border-t border-border pt-2.5">
+                <span className="text-[13px] text-muted">Monthly Change</span>
                 <span
-                  className={`font-display text-lg font-extrabold num ${
+                  className={`font-mono text-base font-semibold num ${
                     Number(whatIf.bill_delta_pkr) <= 0 ? 'text-ok' : 'text-critical'
                   }`}
                 >
@@ -361,11 +361,10 @@ export const HistoryPage: React.FC = () => {
                 </span>
               </div>
               {whatIf.slab_changed && (
-                <div className="inline-flex items-center gap-1.5 rounded bg-ok/15 px-3 py-1 text-xs font-bold text-ok">
-                  <CheckCircle2 className="h-4 w-4" /> Slab changed: {whatIf.base_slab} → {whatIf.projected_slab}
+                <div className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ok">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> {whatIf.base_slab} → {whatIf.projected_slab}
                 </div>
               )}
-              <p className="text-xs text-muted">{whatIf.assumptions}</p>
             </div>
           )}
         </div>

@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Cloud,
   CheckCircle2,
-  Cpu,
   Users,
   Moon,
   Sun,
@@ -31,72 +29,69 @@ export const CloudProofPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-wider text-primary">
-            DevFest Pakistan 2026 · Google Cloud Credits Proof
-          </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">{t('cloudProofTitle')}</h1>
-          <p className="text-muted">Live Google Cloud services, request telemetry, and per-audit cost estimate from our traces.</p>
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+            Google Cloud Credits &amp; Telemetry
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">{t('cloudProofTitle')}</h1>
         </div>
         <button
           type="button"
           onClick={() => setTraceOpen(true)}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-md bg-primary px-4 text-sm font-bold text-primary-on"
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-primary px-5 text-[13.5px] font-medium text-primary-on hover:bg-primary-strong transition-colors"
         >
-          <Activity className="h-4 w-4" /> Open Live Trace Panel
+          <Activity className="h-4 w-4" /> Open Live Trace
         </button>
       </header>
 
-      {/* Top KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
-          <div className="text-xs font-bold uppercase text-muted">GCP Project</div>
-          <div className="mt-1 font-display text-sm font-extrabold text-ink break-words num">{proof.project_id}</div>
-          <div className="text-xs text-muted mt-0.5">Vertex AI: {proof.vertex_ai_mode ? 'Enabled' : 'API Key'}</div>
+      {/* Clean KPI Strip */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 rounded-lg border border-border bg-surface p-5 shadow-subtle">
+        <div>
+          <div className="text-[11px] uppercase tracking-wider text-muted">GCP Project</div>
+          <div className="mt-1 font-mono text-[13.5px] font-semibold text-ink break-words num">{proof.project_id}</div>
+          <div className="text-[11.5px] text-muted mt-0.5">Vertex AI: {proof.vertex_ai_mode ? 'On' : 'API Key'}</div>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
-          <div className="text-xs font-bold uppercase text-muted">Active Models</div>
-          <div className="mt-1 font-display text-base font-extrabold text-primary num">{proof.model_fast}</div>
-          <div className="text-xs text-muted mt-0.5 num">Hard cases: {proof.model_smart}</div>
+        <div>
+          <div className="text-[11px] uppercase tracking-wider text-muted">Active Models</div>
+          <div className="mt-1 font-mono text-[14px] font-semibold text-primary num">{proof.model_fast}</div>
+          <div className="text-[11.5px] text-muted mt-0.5 font-mono num">{proof.model_smart}</div>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
-          <div className="text-xs font-bold uppercase text-muted">Est. Cost / Audit</div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-ok num">
+        <div>
+          <div className="text-[11px] uppercase tracking-wider text-muted">Cost / Audit</div>
+          <div className="mt-1 font-mono text-2xl font-semibold text-ok num">
             ${proof.estimated_cost_per_audit_usd}
           </div>
-          <div className="text-xs text-muted mt-0.5 num">≈ PKR {proof.estimated_cost_per_audit_pkr} per bill</div>
+          <div className="text-[11.5px] text-muted mt-0.5 font-mono num">≈ PKR {proof.estimated_cost_per_audit_pkr}</div>
         </div>
-        <div className="rounded-lg border border-border bg-surface p-4 shadow-card">
-          <div className="text-xs font-bold uppercase text-muted">Recorded Traces</div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-ink num">{proof.total_traces}</div>
-          <div className="text-xs text-muted mt-0.5 num">{proof.total_audits} audits completed</div>
+        <div>
+          <div className="text-[11px] uppercase tracking-wider text-muted">Traces</div>
+          <div className="mt-1 font-mono text-2xl font-semibold text-ink num">{proof.total_traces}</div>
+          <div className="text-[11.5px] text-muted mt-0.5 font-mono num">{proof.total_audits} audits</div>
         </div>
       </div>
 
-      {/* Services Table */}
-      <section className="rounded-lg border border-border bg-surface shadow-card overflow-hidden">
-        <div className="border-b border-border bg-bg px-5 py-3.5 flex items-center gap-2">
-          <Cloud className="h-5 w-5 text-primary" />
-          <h2 className="font-display text-lg font-bold text-ink">Google Cloud Services in Use ({proof.services?.length})</h2>
+      {/* Hairline Services Ledger */}
+      <section className="rounded-lg border border-border bg-surface shadow-subtle overflow-hidden">
+        <div className="border-b border-border px-6 py-4">
+          <h2 className="font-serif text-lg font-semibold text-ink">
+            Services in Use <span className="font-mono text-sm font-normal text-muted">({proof.services?.length})</span>
+          </h2>
         </div>
         <div className="divide-y divide-border">
           {(proof.services || []).map((svc: any) => (
-            <div key={svc.name} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4">
+            <div key={svc.name} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-6 py-4">
               <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
-                  <Cpu className="h-4 w-4 text-primary shrink-0" />
-                  <span className="font-display font-bold text-ink">{svc.name}</span>
-                  <span className="rounded bg-bg border border-border px-2 py-0.5 font-mono text-[11px] text-muted">
-                    {svc.code_ref}
-                  </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[14.5px] font-semibold text-ink">{svc.name}</span>
+                  <code className="font-mono text-[11px] text-muted">{svc.code_ref}</code>
                 </div>
-                <p className="text-sm text-muted">{svc.purpose}</p>
+                <p className="text-[13px] text-muted">{svc.purpose}</p>
               </div>
-              <div className="flex items-center gap-3 shrink-0">
-                <span className="text-sm font-bold text-ink num">{svc.requests} ops</span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-ok/15 px-3 py-1 text-xs font-bold text-ok">
+              <div className="flex items-center gap-4 shrink-0">
+                <span className="font-mono text-[13px] text-ink num">{svc.requests} ops</span>
+                <span className="inline-flex items-center gap-1 text-[12px] font-medium text-ok">
                   <CheckCircle2 className="h-3.5 w-3.5" /> {svc.status}
                 </span>
               </div>
@@ -149,16 +144,18 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <header>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">Accessibility, Language &amp; Family Mode</h1>
-        <p className="text-muted">Large-text, high-contrast, dark mode, Urdu right-to-left, and consented family followers.</p>
+    <div className="space-y-8">
+      <header className="space-y-1">
+        <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+          Accessibility · Urdu RTL · Family Consent
+        </p>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">Preferences</h1>
       </header>
 
-      {/* Accessibility & Display Controls */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-card space-y-5">
-        <div>
-          <h2 className="font-display text-lg font-bold text-ink mb-2">Language &amp; Direction</h2>
+      {/* Accessibility & Display */}
+      <section className="rounded-lg border border-border bg-surface p-6 shadow-subtle space-y-6">
+        <div className="space-y-2.5">
+          <h2 className="font-serif text-lg font-semibold text-ink">Language &amp; Direction</h2>
           <div className="grid grid-cols-3 gap-2">
             {([
               ['ur', 'اردو (RTL)'],
@@ -169,8 +166,10 @@ export const SettingsPage: React.FC = () => {
                 key={code}
                 type="button"
                 onClick={() => setLang(code)}
-                className={`min-h-[48px] rounded-md border text-sm font-bold ${
-                  lang === code ? 'border-primary bg-primary text-primary-on' : 'border-border bg-bg text-ink'
+                className={`min-h-[44px] rounded-full border text-[13.5px] font-medium transition-colors ${
+                  lang === code
+                    ? 'border-primary bg-primary text-primary-on'
+                    : 'border-border bg-bg text-ink hover:border-primary/40'
                 }`}
               >
                 {label}
@@ -179,94 +178,96 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-border pt-5">
           <button
             type="button"
             onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-            className="flex min-h-[54px] items-center justify-center gap-2 rounded-md border border-border bg-bg px-4 text-sm font-bold text-ink hover:border-primary"
+            className="flex min-h-[48px] items-center justify-center gap-2 rounded-full border border-border bg-bg px-4 text-[13.5px] font-medium text-ink hover:border-primary/40 transition-colors"
           >
             {theme === 'light' ? <Moon className="h-4 w-4 text-primary" /> : <Sun className="h-4 w-4 text-evidence" />}
-            <span>Theme: {theme === 'light' ? 'Light' : 'Dark'}</span>
+            <span>{theme === 'light' ? 'Light theme' : 'Dark theme'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setTextSize(textSize === 'normal' ? 'large' : 'normal')}
-            className={`flex min-h-[54px] items-center justify-center gap-2 rounded-md border px-4 text-sm font-bold ${
-              textSize === 'large' ? 'border-primary bg-primary-tint text-primary' : 'border-border bg-bg text-ink'
+            className={`flex min-h-[48px] items-center justify-center gap-2 rounded-full border px-4 text-[13.5px] font-medium transition-colors ${
+              textSize === 'large'
+                ? 'border-primary bg-primary-tint text-primary'
+                : 'border-border bg-bg text-ink hover:border-primary/40'
             }`}
           >
             <Type className="h-4 w-4" />
-            <span>Text Size: {textSize === 'large' ? 'Large (20px)' : 'Standard (18px)'}</span>
+            <span>{textSize === 'large' ? 'Large text (20px)' : 'Standard text'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setContrast(contrast === 'normal' ? 'high' : 'normal')}
-            className={`flex min-h-[54px] items-center justify-center gap-2 rounded-md border px-4 text-sm font-bold ${
-              contrast === 'high' ? 'border-primary bg-primary-tint text-primary' : 'border-border bg-bg text-ink'
+            className={`flex min-h-[48px] items-center justify-center gap-2 rounded-full border px-4 text-[13.5px] font-medium transition-colors ${
+              contrast === 'high'
+                ? 'border-primary bg-primary-tint text-primary'
+                : 'border-border bg-bg text-ink hover:border-primary/40'
             }`}
           >
             <Contrast className="h-4 w-4" />
-            <span>Contrast: {contrast === 'high' ? 'High (AAA)' : 'Standard (AA)'}</span>
+            <span>{contrast === 'high' ? 'High contrast' : 'Standard contrast'}</span>
           </button>
         </div>
       </section>
 
-      {/* A7: Family Mode */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-card space-y-4">
+      {/* Family Mode */}
+      <section className="rounded-lg border border-border bg-surface p-6 shadow-subtle space-y-4">
         <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-primary" />
-          <h2 className="font-display text-lg font-bold text-ink">{t('familyModeTitle')} · Ammi ke bills</h2>
+          <Users className="h-4 w-4 text-primary" />
+          <h2 className="font-serif text-lg font-semibold text-ink">{t('familyModeTitle')} · Ammi ke bills</h2>
         </div>
-        <p className="text-sm text-muted">
-          Relatives can follow cases and upload bills with consent. Only the account holder (Khalida Begum) can approve complaints.
+        <p className="text-[13.5px] text-muted">
+          Relatives can follow cases and upload bills with consent. Only the account holder approves complaints.
         </p>
 
-        <div className="space-y-2.5">
+        <div className="divide-y divide-border border-t border-b border-border">
           {(family?.family_members || []).map((fm: any) => (
-            <div key={fm.id} className="flex items-center justify-between rounded-md border border-border bg-bg p-3.5">
+            <div key={fm.id} className="flex items-center justify-between py-3">
               <div>
-                <div className="font-bold text-ink">{fm.name}</div>
-                <div className="text-xs text-muted">{fm.note}</div>
+                <div className="text-[14.5px] font-semibold text-ink">{fm.name}</div>
+                <div className="text-[12.5px] text-muted">{fm.note}</div>
               </div>
-              <span className="rounded-full bg-ok/15 px-3 py-1 text-xs font-bold text-ok">
-                Consented Follower
-              </span>
+              <span className="text-[12px] font-medium text-ok">Consented</span>
             </div>
           ))}
         </div>
 
-        <form onSubmit={addFamilyMember} className="flex flex-col sm:flex-row gap-2">
+        <form onSubmit={addFamilyMember} className="flex flex-col sm:flex-row gap-2 pt-1">
           <input
             type="text"
             placeholder="Add relative (e.g. Ayesha — Daughter, Karachi)"
             value={memberName}
             onChange={(e) => setMemberName(e.target.value)}
-            className="flex-1 min-h-[48px] rounded-md border border-border bg-bg px-3.5 text-sm text-ink"
+            className="flex-1 min-h-[44px] rounded-full border border-border bg-bg px-4 text-[13.5px] text-ink"
           />
           <button
             type="submit"
-            className="min-h-[48px] rounded-md bg-primary px-5 text-sm font-bold text-primary-on hover:bg-primary-strong"
+            className="min-h-[44px] rounded-full bg-primary px-5 text-[13.5px] font-medium text-primary-on hover:bg-primary-strong transition-colors"
           >
             Grant Consent
           </button>
         </form>
       </section>
 
-      {/* Demo Reset for Rehearsals */}
-      <section className="rounded-lg border border-border bg-surface p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
+      {/* Demo Reset */}
+      <section className="rounded-lg border border-border bg-surface p-6 shadow-subtle flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-lg font-bold text-ink">Demo Rehearsal Reset</h2>
-          <p className="text-sm text-muted">Recreates Khalida&apos;s seeded 12-month household, bills, and clean hash chain in under 2 seconds.</p>
+          <h2 className="font-serif text-lg font-semibold text-ink">Demo Rehearsal Reset</h2>
+          <p className="text-[13.5px] text-muted">Recreates the seeded 12-month household and clean hash chain.</p>
         </div>
         <button
           type="button"
           disabled={resetting}
           onClick={resetDemo}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-md border border-border bg-bg px-4 text-sm font-bold text-ink hover:border-primary"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-bg px-5 text-[13.5px] font-medium text-ink hover:border-primary/40 transition-colors"
         >
-          <RotateCcw className="h-4 w-4 text-primary" />
+          <RotateCcw className="h-3.5 w-3.5 text-primary" />
           <span>{resetting ? 'Resetting…' : t('restoreChain')}</span>
         </button>
       </section>

@@ -25,15 +25,18 @@ export default {
       borderRadius: {
         sm: '8px',
         md: '14px',
-        lg: '22px',
+        lg: '20px',
       },
       boxShadow: {
         card: 'var(--shadow)',
+        subtle: 'var(--shadow-subtle)',
         focus: 'var(--focus)',
       },
       fontFamily: {
-        display: ['"Plus Jakarta Sans"', 'Inter', '"Noto Naskh Arabic"', 'system-ui', 'sans-serif'],
-        sans: ['Inter', '"Noto Naskh Arabic"', 'system-ui', 'sans-serif'],
+        serif: ['"Fraunces"', 'Georgia', '"Noto Naskh Arabic"', 'serif'],
+        display: ['"Fraunces"', '"DM Sans"', '"Noto Naskh Arabic"', 'serif'],
+        sans: ['"DM Sans"', '"Noto Naskh Arabic"', 'system-ui', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
         urdu: ['"Noto Naskh Arabic"', 'serif'],
         nastaliq: ['"Noto Nastaliq Urdu"', '"Noto Naskh Arabic"', 'serif'],
       },

@@ -25,78 +25,86 @@ export const CasesPage: React.FC = () => {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">{t('casesTitle')}</h1>
-          <p className="text-muted">Every disputed bill has a SHA-256 hash-chained evidence locker and follow-up schedule.</p>
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+            Tamper-Evident Evidence Locker
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">{t('casesTitle')}</h1>
         </div>
-        <Link to="/capture" className="inline-flex min-h-[48px] items-center rounded-md bg-primary px-5 text-sm font-bold text-primary-on">
+        <Link
+          to="/capture"
+          className="inline-flex min-h-[42px] items-center rounded-full bg-primary px-5 text-[13.5px] font-medium text-primary-on hover:bg-primary-strong transition-colors"
+        >
           + Check New Bill
         </Link>
       </header>
 
       {loading ? (
-        <div className="h-40 animate-pulse rounded-lg bg-surface border border-border" />
+        <div className="h-36 animate-pulse rounded-lg bg-surface border border-border" />
       ) : cases.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface p-10 text-center text-muted">
+        <div className="rounded-lg border border-dashed border-border bg-surface/60 p-10 text-center text-sm text-muted">
           No cases yet. Upload a bill to start your first audit.
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="rounded-lg border border-border bg-surface shadow-subtle divide-y divide-border overflow-hidden">
           {cases.map((c) => (
-            <div key={c.id} className="rounded-lg border border-border bg-surface p-5 shadow-card space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-xl font-bold text-ink">{c.billing_month || 'Disputed Bill'}</span>
-                    <span className="rounded-full bg-critical/15 px-3 py-0.5 text-xs font-bold text-critical">
-                      {c.verdict}
-                    </span>
-                    <span className="rounded-full bg-primary-tint px-3 py-0.5 text-xs font-bold text-primary capitalize">
-                      Status: {c.status} · L{c.escalation_level}
-                    </span>
-                  </div>
-                  <div className="text-sm text-muted">
-                    Case ID: <code className="font-mono num text-ink">{c.id}</code> · Possible Overcharge:{' '}
-                    <strong className="text-critical num">{formatPKR(c.overcharge_pkr)}</strong>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-4 text-xs text-muted pt-1">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5" /> Follow-up due: <strong className="num text-ink">{c.followup_due || 'Pending'}</strong>
-                    </span>
-                    {c.ledger_ok ? (
-                      <span className="inline-flex items-center gap-1 font-bold text-ok">
-                        <ShieldCheck className="h-4 w-4" /> Hash Chain Verified ({c.ledger_count} entries)
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 font-bold text-critical">
-                        <ShieldAlert className="h-4 w-4" /> TAMPER DETECTED at entry #{c.broken_at}
-                      </span>
-                    )}
-                  </div>
+            <div key={c.id} className="p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-serif text-xl font-semibold text-ink">
+                    {c.billing_month || 'Disputed Bill'}
+                  </span>
+                  <span className="text-xs font-semibold text-critical">{c.verdict}</span>
+                  <span className="text-border">·</span>
+                  <span className="text-xs text-muted capitalize">
+                    {c.status} (Level {c.escalation_level})
+                  </span>
                 </div>
+                <div className="flex flex-wrap items-center gap-3 text-[13px] text-muted">
+                  <span className="font-mono num text-ink">{c.id}</span>
+                  <span>·</span>
+                  <span>
+                    Overcharge <strong className="font-mono text-critical num">{formatPKR(c.overcharge_pkr)}</strong>
+                  </span>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" /> Due <span className="font-mono num text-ink">{c.followup_due || 'Pending'}</span>
+                  </span>
+                </div>
+                <div className="text-[12.5px] pt-0.5">
+                  {c.ledger_ok ? (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-ok">
+                      <ShieldCheck className="h-4 w-4" /> SHA-256 Chain Verified ({c.ledger_count} entries)
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5 font-medium text-critical">
+                      <ShieldAlert className="h-4 w-4" /> Tamper detected at entry #{c.broken_at}
+                    </span>
+                  )}
+                </div>
+              </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <Link
-                    to={`/verdict/${c.bill_id}`}
-                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-md border border-border bg-bg px-4 text-sm font-bold text-ink hover:border-primary"
-                  >
-                    Verdict &amp; Lens
-                  </Link>
-                  <Link
-                    to={`/complaint/${c.id}`}
-                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-bold text-primary-on hover:bg-primary-strong"
-                  >
-                    <FileText className="h-4 w-4" /> Complaint Pack
-                  </Link>
-                  <Link
-                    to={`/verify/${c.id}`}
-                    className="inline-flex min-h-[46px] items-center gap-1.5 rounded-md border border-ok bg-ok/10 px-4 text-sm font-bold text-ok"
-                  >
-                    <ShieldCheck className="h-4 w-4" /> Verify
-                  </Link>
-                </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  to={`/verdict/${c.bill_id}`}
+                  className="inline-flex min-h-[40px] items-center rounded-full border border-border bg-bg px-4 text-[13px] font-medium text-ink hover:border-primary/40 transition-colors"
+                >
+                  Verdict
+                </Link>
+                <Link
+                  to={`/verify/${c.id}`}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-ok/40 bg-ok/5 px-4 text-[13px] font-medium text-ok hover:bg-ok/10 transition-colors"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" /> Verify
+                </Link>
+                <Link
+                  to={`/complaint/${c.id}`}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-primary px-4 text-[13px] font-medium text-primary-on hover:bg-primary-strong transition-colors"
+                >
+                  <FileText className="h-3.5 w-3.5" /> Complaint
+                </Link>
               </div>
             </div>
           ))}
@@ -138,7 +146,7 @@ export const VerifyPage: React.FC = () => {
         body: JSON.stringify({ seq: 2 }),
       });
       setData((prev: any) => ({ ...prev, verify: resp.verify }));
-      showToast('Simulated tampering on entry #2 — SHA-256 chain broken!');
+      showToast('Simulated tampering on entry #2 — SHA-256 chain broken');
     } finally {
       setWorking(false);
     }
@@ -163,48 +171,48 @@ export const VerifyPage: React.FC = () => {
   const ok = Boolean(ver.ok);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <header className="space-y-1">
-        <div className="text-xs font-bold uppercase tracking-wider text-muted">
-          Public Redacted Case Verification · SHA-256 Hash Chain
-        </div>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">{t('verifyTitle')}</h1>
+        <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+          Public Redacted Verification · SHA-256 Hash Chain
+        </p>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">{t('verifyTitle')}</h1>
       </header>
 
-      {/* Signature Moment #9: Green Verified vs Red Tampered Shield */}
+      {/* Delicate Shield Banner */}
       <section
-        className={`rounded-lg border-2 p-6 shadow-card transition-colors duration-300 ${
-          ok ? 'border-ok bg-ok/10' : 'border-critical bg-critical/10'
+        className={`rounded-lg border p-6 shadow-card transition-colors duration-300 ${
+          ok ? 'border-ok/40 bg-ok/5' : 'border-critical/50 bg-critical/5'
         }`}
       >
         <div className="flex flex-col md:flex-row items-center justify-between gap-5">
           <div className="flex items-center gap-4">
             <div
-              className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-full ${
+              className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full ${
                 ok ? 'bg-ok text-white' : 'bg-critical text-white'
               }`}
             >
-              {ok ? <ShieldCheck className="h-9 w-9" /> : <ShieldAlert className="h-9 w-9" />}
+              {ok ? <ShieldCheck className="h-7 w-7" strokeWidth={1.8} /> : <ShieldAlert className="h-7 w-7" strokeWidth={1.8} />}
             </div>
             <div>
-              <h2 className={`font-display text-2xl font-extrabold ${ok ? 'text-ok' : 'text-critical'}`}>
-                {ok ? 'VERIFIED — Evidence Intact' : `TAMPER DETECTED — Broken at Entry #${ver.broken_at}`}
+              <h2 className={`font-serif text-2xl font-semibold ${ok ? 'text-ok' : 'text-critical'}`}>
+                {ok ? 'Verified — Evidence Intact' : `Tamper Detected — Broken at Entry #${ver.broken_at}`}
               </h2>
-              <p className="text-sm text-ink mt-1">
+              <p className="text-[13.5px] text-ink/85 mt-1">
                 {ok
-                  ? `All ${ver.total_entries} ledger entries recomputed cleanly from genesis hash sha256("roshni:${caseId}").`
-                  : `Entry #${ver.broken_at} was modified after recording. Recomputed SHA-256 hash does not match stored hash!`}
+                  ? `All ${ver.total_entries} ledger entries recomputed cleanly from sha256("roshni:${caseId}").`
+                  : `Entry #${ver.broken_at} was modified after recording. Recomputed SHA-256 hash does not match.`}
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="shrink-0">
             {ok ? (
               <button
                 type="button"
                 disabled={working}
                 onClick={handleTamper}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-md bg-critical px-4 py-2.5 text-sm font-bold text-white shadow-card hover:opacity-95"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-critical px-5 py-2 text-[13.5px] font-medium text-white shadow-subtle hover:opacity-95 transition-opacity"
               >
                 <AlertTriangle className="h-4 w-4" />
                 <span>{t('tamperTest')}</span>
@@ -214,7 +222,7 @@ export const VerifyPage: React.FC = () => {
                 type="button"
                 disabled={working}
                 onClick={handleReset}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-bold text-primary-on shadow-card hover:bg-primary-strong"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 py-2 text-[13.5px] font-medium text-primary-on shadow-subtle hover:bg-primary-strong transition-colors"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>{t('restoreChain')}</span>
@@ -224,50 +232,43 @@ export const VerifyPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Hash Chain Entries */}
-      <section className="space-y-3">
-        <h3 className="font-display text-lg font-bold text-ink">
-          Append-Only Case Ledger ({ver.entries?.length || 0} entries)
+      {/* Hairline Ledger Timeline */}
+      <section className="space-y-3.5">
+        <h3 className="font-serif text-xl font-semibold text-ink">
+          Append-Only Ledger <span className="font-mono text-sm font-normal text-muted">({ver.entries?.length || 0})</span>
         </h3>
-        <ol className="space-y-3">
+        <ol className="rounded-lg border border-border bg-surface shadow-subtle divide-y divide-border overflow-hidden">
           {(ver.entries || []).map((entry: any) => {
-            const isBroken = !ok && entry.seq >= (ver.broken_at ?? 999);
             const isFirstBroken = !ok && entry.seq === ver.broken_at;
             return (
               <li
                 key={entry.seq}
-                className={`rounded-md border p-4 shadow-card ${
-                  isFirstBroken
-                    ? 'border-2 border-critical bg-critical/10'
-                    : isBroken
-                    ? 'border-critical/50 bg-critical/5'
-                    : 'border-border bg-surface'
-                }`}
+                className={`p-5 space-y-2.5 ${isFirstBroken ? 'bg-critical/5' : ''}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary-tint text-xs font-extrabold text-primary num">
-                      #{entry.seq}
-                    </span>
-                    <span className="font-display font-bold text-ink">{entry.type}</span>
+                  <div className="flex items-center gap-2.5">
+                    <span className="font-mono text-xs font-semibold text-primary num">#{entry.seq}</span>
+                    <span className="text-[14.5px] font-semibold text-ink">{entry.type}</span>
                     {isFirstBroken && (
-                      <span className="rounded bg-critical px-2 py-0.5 text-xs font-bold text-white">
-                        FIRST CHANGED ENTRY
+                      <span className="rounded-full bg-critical px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                        First changed entry
                       </span>
                     )}
                   </div>
-                  <span className="text-xs text-muted num">{entry.ts?.slice(0, 19).replace('T', ' ')} UTC</span>
+                  <span className="font-mono text-[11.5px] text-muted num">
+                    {entry.ts?.slice(0, 19).replace('T', ' ')} UTC
+                  </span>
                 </div>
 
-                <pre className="mt-2 overflow-x-auto rounded bg-bg p-2.5 text-xs text-ink num">
+                <pre className="overflow-x-auto rounded-md border border-border bg-bg/60 p-3 font-mono text-[11.5px] text-ink/90 num">
                   {JSON.stringify(entry.payload, null, 2)}
                 </pre>
 
-                <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] font-mono text-muted num">
+                <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] text-muted num">
                   <span className="inline-flex items-center gap-1">
-                    <Link2 className="h-3 w-3" /> prev: {entry.prev_hash?.slice(0, 16)}…
+                    <Link2 className="h-3 w-3" /> prev {entry.prev_hash?.slice(0, 16)}…
                   </span>
-                  <span>hash: {entry.hash?.slice(0, 24)}…</span>
+                  <span>hash {entry.hash?.slice(0, 24)}…</span>
                 </div>
               </li>
             );

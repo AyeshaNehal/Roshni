@@ -8,9 +8,6 @@ import {
   ChevronDown,
   ChevronUp,
   CheckCircle2,
-  AlertOctagon,
-  AlertTriangle,
-  Info,
 } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
 import { apiJson, AuditResult, BillRecord, Finding, formatPKR, speakBrowserFallback } from '@/lib/api';
@@ -89,7 +86,7 @@ export const VerdictPage: React.FC = () => {
   if (loading) {
     return (
       <div className="space-y-5">
-        <div className="h-56 animate-pulse rounded-lg bg-surface border border-border" />
+        <div className="h-52 animate-pulse rounded-lg bg-surface border border-border" />
         <div className="h-36 animate-pulse rounded-lg bg-surface border border-border" />
       </div>
     );
@@ -97,9 +94,9 @@ export const VerdictPage: React.FC = () => {
 
   if (!bill || !audit) {
     return (
-      <div className="rounded-lg border border-border bg-surface p-6 text-center space-y-3">
+      <div className="rounded-lg border border-border bg-surface p-8 text-center space-y-3">
         <p className="text-muted">Could not load audit result.</p>
-        <Link to="/" className="inline-block rounded-md bg-primary px-4 py-2 text-sm font-bold text-primary-on">
+        <Link to="/" className="inline-block rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-on">
           Back Home
         </Link>
       </div>
@@ -111,44 +108,46 @@ export const VerdictPage: React.FC = () => {
     audit.verdict === 'Ghalat' ? 'text-critical' : audit.verdict === 'Check karein' ? 'text-major' : 'text-ok';
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <audio ref={audioRef} preload="none" />
 
-      {/* Verdict Hero Card */}
-      <section className="rounded-lg border border-border bg-surface p-6 shadow-card">
-        <div className="flex flex-col md:flex-row items-center gap-6">
+      {/* Refined Verdict Header Card */}
+      <section className="rounded-lg border border-border bg-surface p-6 sm:p-8 shadow-card">
+        <div className="flex flex-col md:flex-row items-center gap-8">
           <VerdictDial score={audit.score} verdict={audit.verdict} />
 
-          <div className="flex-1 text-center md:text-start space-y-2.5">
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-muted">
+          <div className="flex-1 text-center md:text-start space-y-3">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-[12px] text-muted">
+              <span className="font-medium text-ink">
                 {bill.extraction?.billing_month?.value || 'Electricity Bill'}
               </span>
-              <span className="rounded-full bg-primary-tint px-2.5 py-0.5 text-xs font-bold text-primary">
-                {audit.rulepack_name} ({audit.rulepack_version})
-              </span>
+              <span>·</span>
+              <span className="font-mono">{audit.rulepack_version}</span>
             </div>
 
-            <h1 className={`font-display text-3xl sm:text-4xl font-extrabold ${verdictColor}`}>
-              {audit.verdict}
-            </h1>
+            <div className="flex flex-wrap items-baseline justify-center md:justify-start gap-4">
+              <h1 className={`font-serif text-3xl sm:text-4xl font-semibold ${verdictColor}`}>
+                {audit.verdict}
+              </h1>
+              {Number(audit.overcharge_pkr) > 0 && (
+                <div className="text-sm text-muted">
+                  Possible overcharge:{' '}
+                  <span className="font-mono text-lg font-semibold text-critical num">
+                    {formatPKR(audit.overcharge_pkr)}
+                  </span>
+                </div>
+              )}
+            </div>
 
-            <p className="text-[18px] text-ink">{summaryText}</p>
+            <p className="text-[16px] leading-relaxed text-ink/90 max-w-2xl">{summaryText}</p>
 
-            {Number(audit.overcharge_pkr) > 0 && (
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-md bg-critical/10 px-4 py-2 text-critical">
-                <span className="text-sm font-semibold">{t('possibleOvercharge')}:</span>
-                <span className="font-display text-2xl font-extrabold num">{formatPKR(audit.overcharge_pkr)}</span>
-              </div>
-            )}
-
-            {/* Primary Actions */}
+            {/* Clean Action Row */}
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-2">
               {audit.findings.length > 0 && (
                 <button
                   type="button"
                   onClick={() => openEvidence()}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-bold text-primary-on shadow-card hover:bg-primary-strong"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 py-2 text-[14px] font-medium text-primary-on shadow-subtle hover:bg-primary-strong transition-colors"
                 >
                   <Eye className="h-4 w-4" />
                   <span>{t('showMeWhere')}</span>
@@ -158,7 +157,7 @@ export const VerdictPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => playSummary(lang === 'en' ? 'en' : 'ur')}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-md border border-border bg-bg px-4 py-2.5 text-sm font-bold text-ink hover:border-primary"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-bg px-4 py-2 text-[13.5px] font-medium text-ink hover:border-primary/40 transition-colors"
               >
                 <Volume2 className="h-4 w-4 text-primary" />
                 <span>{lang === 'en' ? t('playInEnglish') : t('playInUrdu')}</span>
@@ -166,7 +165,7 @@ export const VerdictPage: React.FC = () => {
 
               <Link
                 to={`/meter/${bill.id}`}
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-md border border-border bg-bg px-4 py-2.5 text-sm font-bold text-ink hover:border-primary"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-bg px-4 py-2 text-[13.5px] font-medium text-ink hover:border-primary/40 transition-colors"
               >
                 <Gauge className="h-4 w-4 text-primary" />
                 <span>{t('meterCheckBtn')}</span>
@@ -177,7 +176,7 @@ export const VerdictPage: React.FC = () => {
                   type="button"
                   disabled={openingCase}
                   onClick={handlePrepareComplaint}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-md border-2 border-primary bg-primary-tint px-4 py-2.5 text-sm font-bold text-primary hover:bg-primary hover:text-primary-on transition-colors"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-primary/35 bg-primary-tint px-4 py-2 text-[13.5px] font-medium text-primary hover:bg-primary hover:text-primary-on transition-colors"
                 >
                   <FileText className="h-4 w-4" />
                   <span>{openingCase ? 'Preparing…' : t('prepareComplaint')}</span>
@@ -188,17 +187,17 @@ export const VerdictPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Evidence Lens (Inline expandable / desktop 3-column experience) */}
+      {/* Evidence Lens */}
       {showLens && (
         <section className="space-y-3" aria-label="Evidence Lens">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold text-ink">{t('evidenceTitle')}</h2>
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-serif text-xl font-semibold text-ink">{t('evidenceTitle')}</h2>
             <button
               type="button"
               onClick={() => setShowLens(false)}
-              className="text-sm font-semibold text-primary hover:underline"
+              className="text-[13px] font-medium text-primary hover:underline"
             >
-              Collapse viewer
+              Hide viewer
             </button>
           </div>
           <EvidenceLens
@@ -210,120 +209,109 @@ export const VerdictPage: React.FC = () => {
         </section>
       )}
 
-      {/* A1: Rupee Flow Breakdown */}
+      {/* A1: Rupee Flow */}
       {audit.rupee_flow.length > 0 && <RupeeFlow segments={audit.rupee_flow} />}
 
-      {/* Findings List */}
-      <section className="space-y-3">
-        <h2 className="font-display text-xl font-bold text-ink">
-          Audit Findings ({audit.findings.length})
+      {/* Hairline Findings List */}
+      <section className="space-y-3.5">
+        <h2 className="font-serif text-xl font-semibold text-ink">
+          Audit Findings <span className="font-mono text-sm font-normal text-muted">({audit.findings.length})</span>
         </h2>
 
         {audit.findings.length === 0 ? (
-          <div className="rounded-lg border border-ok/40 bg-ok/10 p-5 flex items-center gap-3 text-ok">
-            <CheckCircle2 className="h-6 w-6 shrink-0" />
-            <div className="font-semibold">All deterministic checks passed! No discrepancies detected.</div>
+          <div className="rounded-lg border border-ok/30 bg-ok/5 p-5 flex items-center gap-3 text-ok">
+            <CheckCircle2 className="h-5 w-5 shrink-0" />
+            <div className="text-[15px] font-medium">All deterministic checks passed. No discrepancies detected.</div>
           </div>
         ) : (
-          <div className="space-y-3">
-            {audit.findings.map((f) => (
-              <div
-                key={f.id}
-                className="rounded-lg border border-border bg-surface p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="space-y-1.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-bold ${
-                        f.severity === 'Critical'
-                          ? 'bg-critical/15 text-critical'
-                          : f.severity === 'Major'
-                          ? 'bg-major/15 text-major'
-                          : 'bg-primary-tint text-primary'
-                      }`}
-                    >
-                      {f.severity === 'Critical' ? (
-                        <AlertOctagon className="h-3.5 w-3.5" />
-                      ) : f.severity === 'Major' ? (
-                        <AlertTriangle className="h-3.5 w-3.5" />
-                      ) : (
-                        <Info className="h-3.5 w-3.5" />
-                      )}
-                      {f.rule} · {f.severity}
-                    </span>
-                    {Number(f.amount_pkr) > 0 && (
-                      <span className="text-sm font-extrabold text-critical num">
-                        +PKR {Number(f.amount_pkr).toLocaleString()}
-                      </span>
-                    )}
-                  </div>
-                  <h3 className="font-display text-lg font-bold text-ink">
-                    {lang === 'ur' ? f.title_ur : lang === 'roman' ? f.title_roman : f.title_en}
-                  </h3>
-                  <p className="text-sm text-muted">
-                    {lang === 'ur' ? f.explanation_ur : lang === 'roman' ? f.explanation_roman : f.explanation_en}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => openEvidence(f)}
-                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-md border border-primary bg-primary-tint px-4 py-2 text-sm font-bold text-primary hover:bg-primary hover:text-primary-on transition-colors"
+          <div className="rounded-lg border border-border bg-surface shadow-subtle divide-y divide-border overflow-hidden">
+            {audit.findings.map((f) => {
+              const dotColor =
+                f.severity === 'Critical' ? 'bg-critical' : f.severity === 'Major' ? 'bg-major' : 'bg-primary';
+              return (
+                <div
+                  key={f.id}
+                  className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
-                  <Eye className="h-4 w-4" />
-                  <span>{t('showMeWhere')}</span>
-                </button>
-              </div>
-            ))}
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                      <span className={`h-2 w-2 rounded-full ${dotColor}`} />
+                      <span className="font-mono font-semibold text-ink">{f.rule}</span>
+                      <span className="text-muted">{f.severity}</span>
+                      {Number(f.amount_pkr) > 0 && (
+                        <>
+                          <span className="text-border">·</span>
+                          <span className="font-mono font-semibold text-critical num">
+                            +PKR {Number(f.amount_pkr).toLocaleString()}
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <h3 className="text-[16px] font-semibold text-ink">
+                      {lang === 'ur' ? f.title_ur : lang === 'roman' ? f.title_roman : f.title_en}
+                    </h3>
+                    <p className="text-[14px] text-muted leading-relaxed">
+                      {lang === 'ur' ? f.explanation_ur : lang === 'roman' ? f.explanation_roman : f.explanation_en}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => openEvidence(f)}
+                    className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-bg px-4 text-[13px] font-medium text-ink hover:border-primary/40 hover:text-primary transition-colors"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                    <span>{t('showMeWhere')}</span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>
 
-      {/* How did we check this? WorkingTable */}
-      <section className="rounded-lg border border-border bg-surface shadow-card overflow-hidden">
+      {/* Expandable Working Table */}
+      <section className="rounded-lg border border-border bg-surface shadow-subtle overflow-hidden">
         <button
           type="button"
           onClick={() => setShowWorking((v) => !v)}
-          className="flex min-h-[56px] w-full items-center justify-between px-5 py-4 text-start font-display text-lg font-bold text-ink hover:bg-bg"
+          className="flex min-h-[54px] w-full items-center justify-between px-5 py-3.5 text-start font-serif text-lg font-medium text-ink hover:bg-bg/50 transition-colors"
         >
           <span>{t('howChecked')}</span>
-          {showWorking ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+          {showWorking ? <ChevronUp className="h-4 w-4 text-muted" /> : <ChevronDown className="h-4 w-4 text-muted" />}
         </button>
 
         {showWorking && (
           <div className="border-t border-border p-5 space-y-4">
             <div className="overflow-x-auto">
-              <table className="w-full text-start text-sm">
+              <table className="w-full text-start text-[13.5px]">
                 <thead>
-                  <tr className="border-b border-border text-muted">
-                    <th className="py-2 text-start">Line Item</th>
-                    <th className="py-2 text-end">Billed (PKR)</th>
-                    <th className="py-2 text-end">Expected (PKR)</th>
-                    <th className="py-2 text-end">Rule</th>
+                  <tr className="border-b border-border text-[12px] uppercase tracking-wider text-muted">
+                    <th className="py-2 text-start font-medium">Line Item</th>
+                    <th className="py-2 text-end font-medium">Billed (PKR)</th>
+                    <th className="py-2 text-end font-medium">Expected (PKR)</th>
+                    <th className="py-2 text-end font-medium">Rule</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {audit.working_lines.map((row, idx) => (
                     <tr key={idx}>
-                      <td className="py-2.5 font-medium text-ink">{row.item}</td>
-                      <td className="py-2.5 text-end font-semibold num">{Number(row.billed_pkr).toLocaleString()}</td>
-                      <td className="py-2.5 text-end font-semibold text-primary num">{Number(row.expected_pkr).toLocaleString()}</td>
-                      <td className="py-2.5 text-end text-xs font-bold text-muted">{row.rule}</td>
+                      <td className="py-2.5 text-ink">{row.item}</td>
+                      <td className="py-2.5 text-end font-mono num">{Number(row.billed_pkr).toLocaleString()}</td>
+                      <td className="py-2.5 text-end font-mono text-primary num">{Number(row.expected_pkr).toLocaleString()}</td>
+                      <td className="py-2.5 text-end font-mono text-xs text-muted">{row.rule}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
 
-            <div className="space-y-1">
-              <div className="text-xs font-bold uppercase tracking-wider text-muted">Checks Passed</div>
-              <div className="flex flex-wrap gap-2">
-                {audit.passed_checks.map((p, idx) => (
-                  <span key={idx} className="inline-flex items-center gap-1 rounded-full bg-ok/15 px-3 py-1 text-xs font-semibold text-ok">
-                    <CheckCircle2 className="h-3.5 w-3.5" /> {p}
-                  </span>
-                ))}
-              </div>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {audit.passed_checks.map((p, idx) => (
+                <span key={idx} className="inline-flex items-center gap-1 text-[12px] text-ok">
+                  <CheckCircle2 className="h-3.5 w-3.5" /> {p}
+                </span>
+              ))}
             </div>
           </div>
         )}
