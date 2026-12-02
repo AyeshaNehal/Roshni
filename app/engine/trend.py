@@ -41,6 +41,15 @@ def compute_trend(bills: list[BillRecord]) -> dict[str, Any]:
     latest = series[-1]
     prior = [s["units"] for s in series[:-1] if s["units"] > 0]
     median_u = int(statistics.median(prior)) if prior else latest["units"]
+    all_units = [s["units"] for s in series if s["units"] > 0]
+    avg_u = round(sum(all_units) / len(all_units), 1) if all_units else 0.0
+    peak = max(series, key=lambda s: s["units"])
+    months_over_200 = sum(1 for s in series if s["units"] > 200)
+    last_6 = series[-6:]
+    last_6_over_200 = sum(1 for s in last_6 if s["units"] > 200)
+    protected_status = "PROTECTED" if (len(last_6) > 0 and last_6_over_200 == 0) else "UNPROTECTED"
+    last_3 = series[-3:]
+    trend_3mo_avg = round(sum(s["units"] for s in last_3) / max(1, len(last_3)), 1)
 
     drivers_en: list[str] = []
     drivers_ur: list[str] = []
@@ -76,6 +85,12 @@ def compute_trend(bills: list[BillRecord]) -> dict[str, Any]:
         "series": series,
         "median_units": median_u,
         "latest_units": latest["units"],
+        "avg_units": avg_u,
+        "peak_month": {"month": peak["month"], "units": peak["units"]},
+        "months_over_200": months_over_200,
+        "last_6_over_200": last_6_over_200,
+        "protected_status": protected_status,
+        "trend_3mo_avg": trend_3mo_avg,
         "drivers_en": drivers_en,
         "drivers_ur": drivers_ur,
     }

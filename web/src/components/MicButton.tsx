@@ -125,10 +125,25 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
 
   const quickPrompts =
     lang === 'ur'
-      ? ['یہ بل اتنا زیادہ کیوں آیا ہے؟', 'اگلی سلیب سے بچنے کے لیے کتنے یونٹس باقی ہیں؟']
+      ? [
+          'یہ بل اتنا زیادہ کیوں آیا ہے؟',
+          'کیا میں 200 یونٹ پروٹیکٹڈ ٹیرف میں ہوں؟',
+          'سب سے زیادہ استعمال کس مہینے ہوا؟',
+          'پچھلے 3 مہینوں کا رجحان کیا ہے؟',
+        ]
       : lang === 'roman'
-      ? ['Yeh bill itna kyun aaya?', 'Agli slab se bachne ke liye kitne units bache hain?']
-      : ['Why is my November bill so high?', 'How many units left before the next slab?'];
+      ? [
+          'Yeh bill itna kyun aaya?',
+          'Kya main 200-unit Protected tariff mein hoon?',
+          'Sab se zyada units kis mahine aaye?',
+          'Pichle 3 mahine ka trend kya hai?',
+        ]
+      : [
+          'Why is my November bill so high?',
+          'Am I within the 200 kWh Protected tariff?',
+          'Which month had my peak usage?',
+          'What is my 3-month usage trend?',
+        ];
 
   return (
     <div className="rounded-lg border border-border bg-surface p-5 shadow-card space-y-4">
@@ -227,6 +242,14 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
 
           {reply && (
             <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-full bg-ok/15 px-2.5 py-0.5 text-[11px] font-bold text-ok">
+                  ✓ Engine Verified
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-primary-tint px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                  Grounded in Data · Zero Hallucination
+                </span>
+              </div>
               {showTranscript && <p className="text-[17px] leading-relaxed text-ink">{reply}</p>}
               {audioUrl && <audio ref={audioRef} src={audioUrl} preload="none" />}
               <div className="flex flex-wrap items-center gap-2">

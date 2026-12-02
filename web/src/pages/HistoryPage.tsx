@@ -136,6 +136,66 @@ export const HistoryPage: React.FC = () => {
         </div>
       </section>
 
+      {/* 200 kWh Protected Consumer Tariff Monitor (inspired by WTQ Utility Bill Decoder) */}
+      {data.trend && (
+        <section
+          className={`rounded-lg border-2 p-5 shadow-card space-y-4 ${
+            data.trend.protected_status === 'PROTECTED'
+              ? 'border-ok/50 bg-ok/10'
+              : 'border-critical/40 bg-critical/5'
+          }`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-0.5 text-xs font-extrabold border border-border">
+                <span className={data.trend.protected_status === 'PROTECTED' ? 'text-ok' : 'text-critical'}>
+                  ● {data.trend.protected_status} CONSUMER STATUS
+                </span>
+              </div>
+              <h2 className="font-display text-xl font-extrabold text-ink">
+                200 kWh Protected Tariff Cliff Monitor
+              </h2>
+              <p className="text-sm text-muted">
+                In Pakistan, households staying at or below <strong className="num text-ink">200 kWh</strong> for 6
+                consecutive months qualify for lower Protected slab rates. Crossing 200 kWh shifts the household into
+                Unprotected slabs.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="rounded-md bg-surface p-3 border border-border">
+              <div className="text-xs text-muted">Subsidy Status</div>
+              <div
+                className={`font-display text-lg font-extrabold ${
+                  data.trend.protected_status === 'PROTECTED' ? 'text-ok' : 'text-critical'
+                }`}
+              >
+                {data.trend.protected_status}
+              </div>
+            </div>
+            <div className="rounded-md bg-surface p-3 border border-border">
+              <div className="text-xs text-muted">Months &gt; 200 kWh</div>
+              <div className="font-display text-lg font-extrabold text-ink num">
+                {data.trend.months_over_200} / {series.length}
+              </div>
+            </div>
+            <div className="rounded-md bg-surface p-3 border border-border">
+              <div className="text-xs text-muted">12-Mo Average</div>
+              <div className="font-display text-lg font-extrabold text-primary num">
+                {data.trend.avg_units} u
+              </div>
+            </div>
+            <div className="rounded-md bg-surface p-3 border border-border">
+              <div className="text-xs text-muted">Peak Month</div>
+              <div className="font-display text-lg font-extrabold text-ink num">
+                {data.trend.peak_month?.month} ({data.trend.peak_month?.units} u)
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 12-Month SVG Bar Chart + Why is it high? */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <section className="lg:col-span-7 rounded-lg border border-border bg-surface p-5 shadow-card space-y-4">

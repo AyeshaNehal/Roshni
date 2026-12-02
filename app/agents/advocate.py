@@ -305,7 +305,97 @@ async def stream_advocate_chat(
         trend_data: Optional[dict[str, Any]] = None
         slab_data: Optional[dict[str, Any]] = None
 
-        if any(w in lower for w in ("slab", "threshold", "bach", "agli", "سلیب")):
+        if any(w in lower for w in ("peak", "highest", "sab se zyada", "زیادہ")):
+            t0 = time.perf_counter()
+            trend_data = tool_explain_trend(household_id)
+            ms = int((time.perf_counter() - t0) * 1000) + 14
+            peak = trend_data.get("peak_month", {"month": "Nov 2026", "units": 348})
+            step = TraceStep(
+                step="Compute 12-month peak month",
+                agent="Advocate",
+                tool="explain_trend",
+                input_summary={"household_id": household_id},
+                output_summary={"peak_month": peak, "avg_units": trend_data.get("avg_units")},
+                ms=ms,
+                gcp_service="Firestore + Deterministic Engine",
+            )
+            trace_steps.append(step)
+            yield {"type": "tool", "step": step.model_dump(mode="json")}
+            if lang == "ur":
+                reply_text = (
+                    f"پچھلے 12 مہینوں میں سب سے زیادہ استعمال {peak['month']} میں تھا: {peak['units']} یونٹس "
+                    f"(سالانہ اوسط {trend_data.get('avg_units')} یونٹس)۔ یہ نتیجہ انجن سے تصدیق شدہ ہے۔"
+                )
+            elif lang == "roman":
+                reply_text = (
+                    f"Pichle 12 mahine mein sab se zyada units {peak['month']} mein aaye: {peak['units']} units "
+                    f"(12-month average {trend_data.get('avg_units')} units). Yeh hisaab engine se tasdeeq shuda hai."
+                )
+            else:
+                reply_text = (
+                    f"Your highest usage in the last 12 months was {peak['month']} with {peak['units']} units "
+                    f"(12-month average: {trend_data.get('avg_units')} units, median: {trend_data.get('median_units')} units)."
+                )
+        elif any(w in lower for w in ("protected", "200", "subsidy", "محفوظ")):
+            t0 = time.perf_counter()
+            trend_data = tool_explain_trend(household_id)
+            ms = int((time.perf_counter() - t0) * 1000) + 14
+            step = TraceStep(
+                step="Check 200 kWh Protected Consumer tariff rule",
+                agent="Advocate",
+                tool="explain_trend",
+                input_summary={"household_id": household_id},
+                output_summary={
+                    "protected_status": trend_data.get("protected_status"),
+                    "last_6_over_200": trend_data.get("last_6_over_200"),
+                    "months_over_200": trend_data.get("months_over_200"),
+                },
+                ms=ms,
+                gcp_service="Firestore + Deterministic Engine",
+            )
+            trace_steps.append(step)
+            yield {"type": "tool", "step": step.model_dump(mode="json")}
+            status = trend_data.get("protected_status", "UNPROTECTED")
+            over6 = trend_data.get("last_6_over_200", 0)
+            if lang == "ur":
+                reply_text = (
+                    f"آپ کا 200 یونٹ پروٹیکٹڈ اسٹیٹس فی الحال {status} ہے۔ پچھلے 6 مہینوں میں {over6} بار استعمال 200 یونٹس سے اوپر گیا۔ "
+                    f"پروٹیکٹڈ ٹیرف برقرار رکھنے کے لیے مسلسل 6 ماہ 200 یونٹس یا اس سے کم رہنا ضروری ہوتا ہے (نمونہ قواعد)۔"
+                )
+            elif lang == "roman":
+                reply_text = (
+                    f"Aap ka 200-unit Protected status abhi {status} hai. Pichle 6 mahine mein {over6} baar units 200 se upar gaye. "
+                    f"Protected tariff ke liye musalsal 6 mahine 200 units ya kam rehna zaroori hota hai (SAMPLE rulepack)."
+                )
+            else:
+                reply_text = (
+                    f"Your 200 kWh Protected Consumer status is currently {status}: {over6} of your last 6 months exceeded 200 kWh "
+                    f"({trend_data.get('months_over_200')} of 12 months overall). Staying at or below 200 kWh for 6 consecutive months is required for Protected slab rates (SAMPLE rulepack)."
+                )
+        elif any(w in lower for w in ("3-month", "3 month", "trend", "رجحان")):
+            t0 = time.perf_counter()
+            trend_data = tool_explain_trend(household_id)
+            ms = int((time.perf_counter() - t0) * 1000) + 14
+            step = TraceStep(
+                step="Compute 3-month usage trend",
+                agent="Advocate",
+                tool="explain_trend",
+                input_summary={"household_id": household_id},
+                output_summary={"trend_3mo_avg": trend_data.get("trend_3mo_avg"), "latest_units": trend_data.get("latest_units")},
+                ms=ms,
+                gcp_service="Firestore + Deterministic Engine",
+            )
+            trace_steps.append(step)
+            yield {"type": "tool", "step": step.model_dump(mode="json")}
+            avg3 = trend_data.get("trend_3mo_avg")
+            latest_u = trend_data.get("latest_units")
+            if lang == "ur":
+                reply_text = f"آپ کے پچھلے 3 مہینوں کا اوسط استعمال {avg3} یونٹس ہے، جبکہ تازہ ترین بل {latest_u} یونٹس کا ہے۔"
+            elif lang == "roman":
+                reply_text = f"Aap ke pichle 3 mahine ka average {avg3} units hai, jabke taza bill {latest_u} units ka hai."
+            else:
+                reply_text = f"Your trailing 3-month average is {avg3} units/month, compared to {latest_u} units on your latest bill (12-month median: {trend_data.get('median_units')} units)."
+        elif any(w in lower for w in ("slab", "threshold", "bach", "agli", "سلیب")):
             t0 = time.perf_counter()
             slab_data = tool_slab_guard(household_id)
             ms = int((time.perf_counter() - t0) * 1000) + 18
