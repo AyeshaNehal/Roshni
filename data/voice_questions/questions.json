@@ -1,0 +1,52 @@
+[
+  {
+    "id": "q1",
+    "lang": "roman",
+    "text": "Yeh bill itna kyun aaya?"
+  },
+  {
+    "id": "q2",
+    "lang": "ur",
+    "text": "یہ بل اتنا زیادہ کیوں آیا ہے؟"
+  },
+  {
+    "id": "q3",
+    "lang": "roman",
+    "text": "Kya pichle mahine ki reading theek mili hai?"
+  },
+  {
+    "id": "q4",
+    "lang": "ur",
+    "text": "میٹر کی تصویر کیسے لوں؟"
+  },
+  {
+    "id": "q5",
+    "lang": "roman",
+    "text": "Agli slab se bachne ke liye kitne units bache hain?"
+  },
+  {
+    "id": "q6",
+    "lang": "en",
+    "text": "Is there an overcharge on my November bill?"
+  },
+  {
+    "id": "q7",
+    "lang": "roman",
+    "text": "Shikayat ka khat tayyar kar dein."
+  },
+  {
+    "id": "q8",
+    "lang": "ur",
+    "text": "کیا یہ بل غلط ہے؟ مجھے بتائیں کہاں غلطی ہے۔"
+  },
+  {
+    "id": "q9",
+    "lang": "roman",
+    "text": "Agar main AC roz 2 ghante kam chalaun to bill kitna kam hoga?"
+  },
+  {
+    "id": "q10",
+    "lang": "en",
+    "text": "Verify the case ledger hash chain."
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "review_date": "2026-12-01",
+  "verify_before_sending": true,
+  "notice_en": "Complaint channels and response deadlines can change. Please verify the current contact details for your DISCO before sending.",
+  "notice_ur": "شکایت کے ذرائع اور مدت تبدیل ہو سکتی ہے۔ بھیجنے سے پہلے اپنی بجلی کمپنی کی تازہ معلومات کی تصدیق کر لیں۔",
+  "levels": [
+    {
+      "level": 1,
+      "name_en": "DISCO Customer Services Center / SDO Billing Office",
+      "name_ur": "بجلی کمپنی کسٹمر سروس سینٹر / ایس ڈی او بلنگ آفس",
+      "helpline": "118 (Power Division National Helpline — verify locally)",
+      "portal": "https://roshanpakistan.pk / DISCO official portal",
+      "response_days": 15,
+      "source": "NEPRA Consumer Service Manual (verify latest edition)",
+      "review_date": "2026-12-01"
+    },
+    {
+      "level": 2,
+      "name_en": "NEPRA Consumer Affairs Division / Federal Ombudsman (Wafaqi Mohtasib)",
+      "name_ur": "نیپرا کنزیومر افیئرز ڈویژن / وفاقی محتسب",
+      "helpline": "NEPRA Consumer Affairs / Wafaqi Mohtasib 1055 (verify locally)",
+      "portal": "https://nepra.org.pk / https://mohtasib.gov.pk",
+      "response_days": 30,
+      "source": "NEPRA Complaint Handling Regulations & Wafaqi Mohtasib portal",
+      "review_date": "2026-12-01"
+    }
+  ]
+}

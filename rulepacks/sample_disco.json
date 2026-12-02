@@ -1,0 +1,50 @@
+{
+  "id": "sample_disco_v1",
+  "name": "SAMPLE Pakistan Domestic Tariff Pack",
+  "is_sample": true,
+  "label": "SAMPLE",
+  "version": "1.0.0-SAMPLE",
+  "effective_date": "2026-07-01",
+  "source_url": "https://nepra.org.pk/tariff/Tariff_Distribution.php",
+  "disclaimer": "SAMPLE tariff rulepack for demonstration only. Verify against your DISCO's latest NEPRA-notified tariff schedule.",
+  "currency": "PKR",
+  "tolerance_pkr": "1.00",
+  "normal_billing_days": {
+    "min": 28,
+    "max": 33
+  },
+  "spike_threshold_ratio": "1.35",
+  "meter_implausible_daily_multiplier": "2.5",
+  "categories": ["Domestic Unprotected", "Domestic Protected"],
+  "slabs": [
+    { "min_units": 1, "max_units": 100, "rate_pkr": "18.00", "label": "Slab 1 (1–100 units)" },
+    { "min_units": 101, "max_units": 200, "rate_pkr": "24.00", "label": "Slab 2 (101–200 units)" },
+    { "min_units": 201, "max_units": 300, "rate_pkr": "32.00", "label": "Slab 3 (201–300 units)" },
+    { "min_units": 301, "max_units": 400, "rate_pkr": "38.00", "label": "Slab 4 (301–400 units)" },
+    { "min_units": 401, "max_units": 500, "rate_pkr": "42.00", "label": "Slab 5 (401–500 units)" },
+    { "min_units": 501, "max_units": null, "rate_pkr": "48.00", "label": "Slab 6 (501+ units)" }
+  ],
+  "slab_thresholds": [100, 200, 300, 400, 500],
+  "per_unit_adjustments": [
+    { "id": "fca", "name": "Fuel Cost Adjustment (FCA)", "rate_pkr": "2.50" },
+    { "id": "qta", "name": "Quarterly Tariff Adjustment (QTA)", "rate_pkr": "1.50" }
+  ],
+  "fixed_charges": {
+    "base_pkr": "200.00",
+    "tv_fee_pkr": "35.00"
+  },
+  "taxes": [
+    {
+      "id": "electricity_duty",
+      "name": "Electricity Duty",
+      "rate_percent": "1.5",
+      "base": "energy_charge"
+    },
+    {
+      "id": "gst",
+      "name": "General Sales Tax (GST)",
+      "rate_percent": "18.0",
+      "base": "energy_plus_adjustments_plus_fixed"
+    }
+  ]
+}
