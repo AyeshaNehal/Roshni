@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
 import { apiJson } from '@/lib/api';
+import { RoshniLogo } from '@/components/RoshniLogo';
 
 export const DisclaimerBar: React.FC<{ rulepackLabel?: string }> = ({ rulepackLabel = 'SAMPLE v1.0.0' }) => {
   const { t } = useAppPrefs();
@@ -146,16 +147,21 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
           {/* Brand Wordmark */}
           <Link to="/" className="flex items-center gap-2.5 group">
-            <span className="relative flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-on transition-transform duration-200 group-hover:scale-105">
-              <span className="h-2 w-2 rounded-full bg-evidence shadow-[0_0_10px_#FFC83D]" />
-            </span>
-            <span
-              className={`font-serif text-[21px] font-semibold tracking-tight text-ink ${
-                lang === 'ur' ? 'urdu-display text-2xl' : ''
-              }`}
-            >
-              {t('appName')}
-            </span>
+            <RoshniLogo size={36} className="shrink-0 transition-transform duration-200 group-hover:scale-105" />
+            <div className="flex flex-col leading-none">
+              <span
+                className={`font-serif text-[21px] font-semibold tracking-tight text-ink ${
+                  lang === 'ur' ? 'urdu-display text-2xl leading-normal' : ''
+                }`}
+              >
+                {t('appName')}
+              </span>
+              {lang !== 'ur' && (
+                <span className="mt-0.5 text-[9px] font-semibold tracking-[0.14em] text-muted uppercase">
+                  Check. See. Challenge.
+                </span>
+              )}
+            </div>
           </Link>
 
           {/* Centered Minimal Desktop Nav */}
