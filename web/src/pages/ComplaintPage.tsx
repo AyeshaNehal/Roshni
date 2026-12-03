@@ -226,6 +226,12 @@ export const ComplaintPage: React.FC = () => {
               {data.sms_text}
             </div>
             <div className="flex flex-wrap gap-2">
+              <a
+                href={`sms:${data.sms_target === '8119' ? '8119' : '118'}?body=${encodeURIComponent(data.sms_text)}`}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-primary px-4 text-[13px] font-medium text-primary-on hover:bg-primary-strong transition-colors"
+              >
+                <MessageSquare className="h-3.5 w-3.5" /> Open SMS App ({data.sms_target === '8119' ? '8119' : '118'})
+              </a>
               <button
                 type="button"
                 onClick={() => {
