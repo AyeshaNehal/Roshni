@@ -483,6 +483,44 @@ def run_audit(
                 else:
                     passed.append(f"C10: Physical meter ({m_reg:,}) is consistent with bill reading ({curr_read:,})")
 
+    # ── C11: Solar Net-Metering (Green Meter) Check ──
+    if bill.solar_exported_units is not None and bill.solar_exported_units > 0:
+        exp_units = int(bill.solar_exported_units)
+        imp_units = int(bill.solar_imported_units if bill.solar_imported_units is not None else (units_billed or 0))
+        credited_pkr = _dec(bill.solar_export_credit_pkr)
+        # NEPRA national average power purchase price buyback benchmark (~PKR 22.00/kWh)
+        buyback_rate = Decimal("22.00")
+        expected_credit = (Decimal(exp_units) * buyback_rate).quantize(Decimal("0.01"))
+        shortfall = (expected_credit - credited_pkr).quantize(Decimal("0.01"))
+        net_units = max(0, imp_units - exp_units)
+        if shortfall > Decimal("100.00"):
+            overcharge += shortfall
+            findings.append(Finding(
+                id=f"F-{bill.id}-C11",
+                rule="C11",
+                title_en="Solar net-metering export units under-credited",
+                title_ur="سولر نیٹ میٹرنگ کے ایکسپورٹ یونٹس کا کریڈٹ کم دیا گیا ہے",
+                title_roman="Solar net-metering ke export units ka credit kam diya gaya hai",
+                severity=Severity.MAJOR,
+                explanation_en=f"Your green meter exported {exp_units:,} kWh (imported {imp_units:,} kWh, net {net_units:,} kWh). At PKR {buyback_rate}/kWh benchmark, expected export credit is PKR {expected_credit:,.2f}, but only PKR {credited_pkr:,.2f} was credited (shortfall PKR {shortfall:,.2f}).",
+                explanation_ur=f"آپ کے گرین میٹر نے {exp_units:,} یونٹس ایکسپورٹ کیے۔ متوقع کریڈٹ PKR {expected_credit:,.2f} بنتا ہے، لیکن بل میں صرف PKR {credited_pkr:,.2f} شامل ہے (کمی PKR {shortfall:,.2f})۔",
+                explanation_roman=f"Aap ke green meter ne {exp_units:,} units export kiye. Mutawaqqa credit PKR {expected_credit:,.2f} banta hai, lekin bill mein sirf PKR {credited_pkr:,.2f} diya gaya (kami PKR {shortfall:,.2f}).",
+                working={
+                    "solar_imported_units": imp_units,
+                    "solar_exported_units": exp_units,
+                    "net_units": net_units,
+                    "buyback_rate_pkr": str(buyback_rate),
+                    "expected_credit_pkr": str(expected_credit),
+                    "billed_credit_pkr": str(credited_pkr),
+                    "shortfall_pkr": str(shortfall),
+                },
+                field_name="units_billed",
+                box=ext.units_billed.box,
+                amount_pkr=shortfall,
+            ))
+        else:
+            passed.append(f"C11: Solar net-metering export ({exp_units:,} kWh) properly credited")
+
     # ── Verdict & Score calculation ──
     has_critical = any(f.severity == Severity.CRITICAL for f in findings)
     has_major = any(f.severity == Severity.MAJOR for f in findings)

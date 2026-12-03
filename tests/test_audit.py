@@ -163,3 +163,14 @@ def test_what_if_simulator():
     assert out["is_projection"] is True
     assert out["projected_units"] < 310
     assert Decimal(out["bill_delta_pkr"]) < Decimal("0.00")
+
+
+def test_c11_solar_net_metering_under_credited():
+    bill = _clean_bill("b-solar", units=300)
+    bill.solar_imported_units = 300
+    bill.solar_exported_units = 180
+    bill.solar_export_credit_pkr = "500.00"  # Expected 180 * 22 = 3960 -> shortfall 3460
+    res = run_audit(bill)
+    c11 = next(f for f in res.findings if f.rule == "C11")
+    assert c11.severity == Severity.MAJOR
+    assert c11.amount_pkr == Decimal("3460.00")

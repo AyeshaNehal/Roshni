@@ -9,9 +9,11 @@ import {
   Settings,
   X,
   Type,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
-import { apiJson } from '@/lib/api';
+import { apiJson, speakBrowserFallback } from '@/lib/api';
 import { RoshniLogo } from '@/components/RoshniLogo';
 import { PullCordSwitch } from '@/components/PullCordSwitch';
 
@@ -115,8 +117,33 @@ export const TraceSheet: React.FC = () => {
 };
 
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { lang, setLang, theme, setTheme, textSize, setTextSize, t, toasts, dismissToast, setTraceOpen } = useAppPrefs();
+  const { lang, setLang, theme, setTheme, textSize, setTextSize, voiceGuide, setVoiceGuide, t, toasts, dismissToast, setTraceOpen, showToast } = useAppPrefs();
   const location = useLocation();
+
+  // Blind-friendly Guided Voice-Over on screen transitions
+  useEffect(() => {
+    if (!voiceGuide) return;
+    const p = location.pathname;
+    let prompt = '';
+    if (p === '/') {
+      prompt = lang === 'ur' ? 'روشنی ہوم اسکرین۔ بول کر پوچھنے کے لیے مائیک دبائیں یا بل کی تصویر لیں۔' : 'Roshni Home. Hold the voice orb to ask a question, or press Photograph a bill.';
+    } else if (p.startsWith('/capture')) {
+      prompt = lang === 'ur' ? 'بل کی تصویر کا صفحہ۔ پہلے اپنا شہر منتخب کریں، پھر کیمرہ شروع کریں۔' : 'Capture screen. First select your city and electricity provider, then photograph or upload your bill.';
+    } else if (p.startsWith('/confirm')) {
+      prompt = lang === 'ur' ? 'تفصیلات کی تصدیق کا صفحہ۔ چیک کر کے تصدیق بٹن دبائیں۔' : 'Confirm extracted bill details, then press Confirm and check bill.';
+    } else if (p.startsWith('/verdict')) {
+      prompt = lang === 'ur' ? 'آپ کے بل کا نتیجہ تیار ہے۔ سننے کے لیے پلے بٹن دبائیں۔' : 'Verdict ready. Press Play to hear your audit summary, or open Evidence Lens.';
+    } else if (p.startsWith('/meter')) {
+      prompt = lang === 'ur' ? 'میٹر چیک صفحہ۔ میٹر کی تصویر لیں یا ہندسے لکھیں۔' : 'Meter Check. Photograph your meter display or type the kWh digits.';
+    } else if (p.startsWith('/complaint')) {
+      prompt = lang === 'ur' ? 'شکایت نامہ تیار ہے۔ منظوری دے کر پی ڈی ایف یا ایس ایم ایس استعمال کریں۔' : 'Complaint pack ready. Review the bilingual letter and press Approve to unlock PDF and SMS.';
+    } else if (p.startsWith('/verify')) {
+      prompt = lang === 'ur' ? 'کیس لاکر تصدیق صفحہ۔ ہیش چین کی حالت دیکھیں۔' : 'Case Locker verification screen showing SHA-256 hash chain integrity.';
+    } else if (p.startsWith('/history')) {
+      prompt = lang === 'ur' ? 'ریکارڈ اور سلیب گارڈ۔ بارہ مہینے کا استعمال اور واٹ اف سمیولیٹر دیکھیں۔' : 'History and Slab Guard projection with 200 unit Protected tariff monitor.';
+    }
+    if (prompt) speakBrowserFallback(prompt, lang);
+  }, [location.pathname, voiceGuide, lang]);
 
   const navItems = [
     { to: '/', label: t('navCheck'), icon: ScanLine },
@@ -255,6 +282,25 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               aria-label="Switch language"
             >
               {lang === 'ur' ? 'اردو' : lang === 'roman' ? 'ROM' : 'EN'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const next = !voiceGuide;
+                setVoiceGuide(next);
+                showToast(next ? 'Blind-Friendly Voice Guide ON' : 'Voice Guide OFF');
+                if (next) speakBrowserFallback(lang === 'ur' ? 'وائس گائیڈ آن ہو گئی ہے۔' : 'Blind-friendly voice guide enabled.', lang);
+              }}
+              aria-label="Toggle blind-friendly voice guide"
+              title={voiceGuide ? 'Voice Guide: ON' : 'Voice Guide: OFF'}
+              className={`hidden sm:flex h-9 w-9 items-center justify-center rounded-full border transition-colors ${
+                voiceGuide
+                  ? 'border-primary bg-primary-tint text-primary'
+                  : 'border-border bg-surface text-muted hover:text-ink'
+              }`}
+            >
+              {voiceGuide ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
             </button>
 
             <button

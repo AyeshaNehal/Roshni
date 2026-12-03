@@ -108,6 +108,9 @@ class BillRecord(BaseModel):
     sample_variant: Optional[str] = None
     payment_receipt_date: Optional[str] = None
     payment_receipt_amount: Optional[str] = None
+    solar_imported_units: Optional[int] = None
+    solar_exported_units: Optional[int] = None
+    solar_export_credit_pkr: Optional[str] = None
     created_at: str = Field(default_factory=lambda: datetime.utcnow().isoformat() + "Z")
 
 

@@ -8,6 +8,7 @@ import {
   Contrast,
   RotateCcw,
   Activity,
+  Volume2,
 } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
 import { apiJson } from '@/lib/api';
@@ -106,7 +107,7 @@ export const CloudProofPage: React.FC = () => {
 };
 
 export const SettingsPage: React.FC = () => {
-  const { lang, setLang, theme, setTheme, textSize, setTextSize, contrast, setContrast, city, setCity, t, showToast } = useAppPrefs();
+  const { lang, setLang, theme, setTheme, textSize, setTextSize, contrast, setContrast, city, setCity, voiceGuide, setVoiceGuide, t, showToast } = useAppPrefs();
   const [family, setFamily] = useState<any | null>(null);
   const [cities, setCities] = useState<any[]>([]);
   const [memberName, setMemberName] = useState('');
@@ -202,7 +203,24 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-border pt-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border-t border-border pt-5">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !voiceGuide;
+              setVoiceGuide(next);
+              showToast(next ? 'Blind-Friendly Voice Guide ON' : 'Voice Guide OFF');
+            }}
+            className={`flex min-h-[48px] items-center justify-center gap-2 rounded-full border px-4 text-[13.5px] font-medium transition-colors ${
+              voiceGuide
+                ? 'border-primary bg-primary-tint text-primary'
+                : 'border-border bg-bg text-ink hover:border-primary/40'
+            }`}
+          >
+            <Volume2 className="h-4 w-4" />
+            <span>{voiceGuide ? 'Voice Guide: ON' : 'Voice Guide: OFF'}</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}

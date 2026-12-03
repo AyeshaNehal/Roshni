@@ -19,6 +19,8 @@ interface AppPrefsContextValue {
   setContrast: (c: 'normal' | 'high') => void;
   city: string;
   setCity: (c: string) => void;
+  voiceGuide: boolean;
+  setVoiceGuide: (v: boolean) => void;
   t: (key: string) => string;
   showToast: (message: string, undo?: { label: string; fn: () => void }) => void;
   toasts: ToastItem[];
@@ -51,6 +53,7 @@ export const AppPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [textSize, setTextSizeState] = useState<'normal' | 'large'>(() => safeGet('roshni_size', 'normal') as 'normal' | 'large');
   const [contrast, setContrastState] = useState<'normal' | 'high'>(() => safeGet('roshni_contrast', 'normal') as 'normal' | 'high');
   const [city, setCityState] = useState<string>(() => safeGet('roshni_city', 'Karachi'));
+  const [voiceGuide, setVoiceGuideState] = useState<boolean>(() => safeGet('roshni_voice_guide', 'false') === 'true');
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [traceOpen, setTraceOpen] = useState(false);
 
@@ -73,6 +76,10 @@ export const AppPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const setCity = (c: string) => {
     setCityState(c);
     safeSet('roshni_city', c);
+  };
+  const setVoiceGuide = (v: boolean) => {
+    setVoiceGuideState(v);
+    safeSet('roshni_voice_guide', String(v));
   };
 
   useEffect(() => {
@@ -109,6 +116,8 @@ export const AppPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setContrast,
         city,
         setCity,
+        voiceGuide,
+        setVoiceGuide,
         t,
         showToast,
         toasts,

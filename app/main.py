@@ -347,6 +347,49 @@ def audit_bill(bid: str, payload: dict[str, Any] = Body(default={})) -> dict[str
     return {"audit": audit.model_dump(mode="json"), "trace_id": trace.id}
 
 
+@app.post("/api/bills/{bid}/solar-check")
+def solar_net_metering_check(bid: str, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    """Run C11 Solar Net-Metering (Green Meter) audit on a bill."""
+    store = get_store()
+    bill = store.get_bill(bid)
+    if not bill:
+        raise HTTPException(status_code=404, detail="Bill not found")
+    bill.solar_imported_units = int(payload.get("imported_units", bill.extraction.units_billed.value or 0))
+    bill.solar_exported_units = int(payload.get("exported_units", 0))
+    bill.solar_export_credit_pkr = str(payload.get("export_credit_pkr", "0.00"))
+    store.save_bill(bill)
+
+    prior = [b for b in store.list_bills(bill.household_id) if b.id != bid and b.created_at <= bill.created_at]
+    meters = store.list_meter_readings(bill.household_id, bill_id=bid)
+    rp_id = bill.rulepack_id or infer_rulepack_for_disco(bill.extraction.disco_name.value)
+    audit = run_audit(bill, rulepack_id=rp_id, previous_bills=prior, meter_readings=meters)
+    store.save_audit(audit)
+    return {"bill": bill.model_dump(mode="json"), "audit": audit.model_dump(mode="json")}
+
+
+@app.post("/api/bills/{bid}/receipt-check")
+def payment_receipt_check(bid: str, payload: dict[str, Any] = Body(...)) -> dict[str, Any]:
+    """Run C8 Payment Receipt check (flag wrongful arrears/late fee despite timely payment)."""
+    store = get_store()
+    bill = store.get_bill(bid)
+    if not bill:
+        raise HTTPException(status_code=404, detail="Bill not found")
+    bill.payment_receipt_date = str(payload.get("payment_receipt_date", ""))
+    bill.payment_receipt_amount = str(payload.get("payment_receipt_amount", ""))
+    if payload.get("arrears_pkr") is not None:
+        bill.extraction.arrears.value = str(payload["arrears_pkr"])
+    if payload.get("late_fee_pkr") is not None:
+        bill.extraction.late_fee.value = str(payload["late_fee_pkr"])
+    store.save_bill(bill)
+
+    prior = [b for b in store.list_bills(bill.household_id) if b.id != bid and b.created_at <= bill.created_at]
+    meters = store.list_meter_readings(bill.household_id, bill_id=bid)
+    rp_id = bill.rulepack_id or infer_rulepack_for_disco(bill.extraction.disco_name.value)
+    audit = run_audit(bill, rulepack_id=rp_id, previous_bills=prior, meter_readings=meters)
+    store.save_audit(audit)
+    return {"bill": bill.model_dump(mode="json"), "audit": audit.model_dump(mode="json")}
+
+
 # ── Meter Check (Photo or Typed Fallback -> C10) ─────────────────────────────
 
 @app.post("/api/meter-checks")
@@ -603,6 +646,10 @@ def build_or_approve_complaint(cid: str, payload: dict[str, Any] = Body(default=
         "case": case.model_dump(mode="json"),
         "pdf_url": pdf_url,
         "channel": texts["channel"],
+        "disco_code": texts.get("disco_code"),
+        "sms_target": texts.get("sms_target"),
+        "sms_text": texts.get("sms_text"),
+        "whatsapp_text": texts.get("whatsapp_text"),
         "notice_en": texts["notice_en"],
         "notice_ur": texts["notice_ur"],
         "ledger": [e.model_dump(mode="json") for e in ledger],

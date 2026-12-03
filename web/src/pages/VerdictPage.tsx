@@ -28,7 +28,54 @@ export const VerdictPage: React.FC = () => {
   const [showWorking, setShowWorking] = useState(false);
   const [openingCase, setOpeningCase] = useState(false);
   const [switchingPack, setSwitchingPack] = useState(false);
+  const [showSolar, setShowSolar] = useState(false);
+  const [solarExported, setSolarExported] = useState('180');
+  const [solarCredit, setSolarCredit] = useState('500');
+  const [showReceipt, setShowReceipt] = useState(false);
+  const [receiptDate, setReceiptDate] = useState('2026-11-12');
+  const [receiptArrears, setReceiptArrears] = useState('1450');
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const runSolarCheck = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!billId) return;
+    setSwitchingPack(true);
+    try {
+      const resp = await apiJson(`/api/bills/${billId}/solar-check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imported_units: Number(bill?.extraction?.units_billed?.value || 348),
+          exported_units: Number(solarExported || 0),
+          export_credit_pkr: solarCredit || '0',
+        }),
+      });
+      setAudit(resp.audit);
+      showToast('Solar Net-Metering (C11) audit updated');
+    } finally {
+      setSwitchingPack(false);
+    }
+  };
+
+  const runReceiptCheck = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!billId) return;
+    setSwitchingPack(true);
+    try {
+      const resp = await apiJson(`/api/bills/${billId}/receipt-check`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          payment_receipt_date: receiptDate,
+          arrears_pkr: receiptArrears || '0',
+        }),
+      });
+      setAudit(resp.audit);
+      showToast('Payment Receipt (C8) check updated');
+    } finally {
+      setSwitchingPack(false);
+    }
+  };
 
   const switchRulepack = async (rpId: string) => {
     if (!billId) return;
@@ -311,6 +358,111 @@ export const VerdictPage: React.FC = () => {
           </div>
         )}
       </section>
+
+      {/* Extra Deterministic Checks: Solar Net-Metering (C11) & Payment Receipt (C8) */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <section className="rounded-lg border border-border bg-surface shadow-subtle overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowSolar((v) => !v)}
+            className="flex min-h-[54px] w-full items-center justify-between px-5 py-3.5 text-start font-serif text-[17px] font-medium text-ink hover:bg-bg/50 transition-colors"
+          >
+            <span>Solar Net-Metering Check (C11)</span>
+            {showSolar ? <ChevronUp className="h-4 w-4 text-muted" /> : <ChevronDown className="h-4 w-4 text-muted" />}
+          </button>
+          {showSolar && (
+            <form onSubmit={runSolarCheck} className="border-t border-border p-5 space-y-3.5">
+              <p className="text-[13px] text-muted">
+                Green meter user? Enter exported solar kWh and export credit shown on your bill to verify under-crediting.
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="solar-exp" className="block text-[11.5px] uppercase tracking-wider text-muted mb-1">
+                    Exported (kWh)
+                  </label>
+                  <input
+                    id="solar-exp"
+                    type="number"
+                    value={solarExported}
+                    onChange={(e) => setSolarExported(e.target.value)}
+                    className="w-full min-h-[42px] rounded-md border border-border bg-bg px-3 font-mono text-sm text-ink num"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="solar-cred" className="block text-[11.5px] uppercase tracking-wider text-muted mb-1">
+                    Billed Credit (PKR)
+                  </label>
+                  <input
+                    id="solar-cred"
+                    type="number"
+                    value={solarCredit}
+                    onChange={(e) => setSolarCredit(e.target.value)}
+                    className="w-full min-h-[42px] rounded-md border border-border bg-bg px-3 font-mono text-sm text-ink num"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={switchingPack}
+                className="min-h-[42px] w-full rounded-full bg-primary px-4 text-[13px] font-medium text-primary-on hover:bg-primary-strong transition-colors"
+              >
+                Verify Solar Credit (C11)
+              </button>
+            </form>
+          )}
+        </section>
+
+        <section className="rounded-lg border border-border bg-surface shadow-subtle overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setShowReceipt((v) => !v)}
+            className="flex min-h-[54px] w-full items-center justify-between px-5 py-3.5 text-start font-serif text-[17px] font-medium text-ink hover:bg-bg/50 transition-colors"
+          >
+            <span>Already Paid? Receipt Check (C8)</span>
+            {showReceipt ? <ChevronUp className="h-4 w-4 text-muted" /> : <ChevronDown className="h-4 w-4 text-muted" />}
+          </button>
+          {showReceipt && (
+            <form onSubmit={runReceiptCheck} className="border-t border-border p-5 space-y-3.5">
+              <p className="text-[13px] text-muted">
+                Charged arrears or a late fee despite paying on time via bank, JazzCash, or Easypaisa? Verify rule C8.
+              </p>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor="rcpt-date" className="block text-[11.5px] uppercase tracking-wider text-muted mb-1">
+                    Payment Date
+                  </label>
+                  <input
+                    id="rcpt-date"
+                    type="date"
+                    value={receiptDate}
+                    onChange={(e) => setReceiptDate(e.target.value)}
+                    className="w-full min-h-[42px] rounded-md border border-border bg-bg px-3 font-mono text-sm text-ink num"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="rcpt-arr" className="block text-[11.5px] uppercase tracking-wider text-muted mb-1">
+                    Wrong Arrears (PKR)
+                  </label>
+                  <input
+                    id="rcpt-arr"
+                    type="number"
+                    value={receiptArrears}
+                    onChange={(e) => setReceiptArrears(e.target.value)}
+                    className="w-full min-h-[42px] rounded-md border border-border bg-bg px-3 font-mono text-sm text-ink num"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                disabled={switchingPack}
+                className="min-h-[42px] w-full rounded-full bg-primary px-4 text-[13px] font-medium text-primary-on hover:bg-primary-strong transition-colors"
+              >
+                Verify Payment Receipt (C8)
+              </button>
+            </form>
+          )}
+        </section>
+      </div>
 
       {/* Expandable Working Table */}
       <section className="rounded-lg border border-border bg-surface shadow-subtle overflow-hidden">

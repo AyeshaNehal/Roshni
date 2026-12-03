@@ -8,6 +8,8 @@ import {
   Volume2,
   ArrowUpRight,
   AlertTriangle,
+  Copy,
+  MessageSquare,
 } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
 import { apiJson, formatPKR, speakBrowserFallback } from '@/lib/api';
@@ -208,6 +210,45 @@ export const ComplaintPage: React.FC = () => {
             </button>
           )}
         </div>
+
+        {/* One-Tap DISCO SMS & WhatsApp Quick Actions */}
+        {approved && data.sms_text && (
+          <div className="border-t border-border pt-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[13px] font-semibold text-ink">
+                One-Tap {data.disco_code || 'DISCO'} SMS &amp; WhatsApp
+              </div>
+              <span className="font-mono text-[11.5px] text-muted num">
+                Send SMS to: <strong className="text-ink">{data.sms_target}</strong>
+              </span>
+            </div>
+            <div className="rounded-md border border-border bg-bg px-3.5 py-2.5 font-mono text-[12.5px] text-ink num">
+              {data.sms_text}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard?.writeText(data.sms_text).catch(() => {});
+                  showToast(`Copied SMS for ${data.sms_target}`);
+                }}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-border bg-bg px-4 text-[13px] font-medium text-ink hover:border-primary/40 transition-colors"
+              >
+                <Copy className="h-3.5 w-3.5 text-primary" /> Copy SMS
+              </button>
+              {data.whatsapp_text && (
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(data.whatsapp_text)}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-ok/40 bg-ok/10 px-4 text-[13px] font-medium text-ok hover:bg-ok/15 transition-colors"
+                >
+                  <MessageSquare className="h-3.5 w-3.5" /> Share via WhatsApp
+                </a>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
       <DisclaimerBar />

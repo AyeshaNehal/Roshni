@@ -115,8 +115,26 @@ Sincerely,
 العارض،
 {ext.consumer_name.value or 'صارف'}"""
 
+    sms_target = "8119" if disco_key == "KE" else "118 / PITC CCMS"
+    sms_text = (
+        f"COMP {str(ext.consumer_number.value or '0400000000000').replace('-', '')[:13]}"
+        if disco_key == "KE"
+        else f"Roshni Billing Dispute ({disco_key or 'DISCO'}): Ref {masked_no}, Month {month}, Case {case.id}, Possible Overcharge {overcharge}. Requesting review."
+    )
+    whatsapp_text = (
+        f"Assalam-o-Alaikum, I am reporting an electricity bill discrepancy ({ext.disco_name.value or 'DISCO'}, {month}).\n"
+        f"Case ID: {case.id} | Ref: {masked_no}\n"
+        f"Verdict: {audit.verdict.value} | Engine Overcharge: {overcharge}\n"
+        f"Top Finding: {audit.findings[0].rule} — {audit.findings[0].title_en if audit.findings else 'Review requested'}\n"
+        f"(Prepared with Roshni — decision support, SHA-256 verified ledger)"
+    )
+
     return {
         "channel": level_cfg,
+        "disco_code": disco_key or "DISCO",
+        "sms_target": sms_target,
+        "sms_text": sms_text,
+        "whatsapp_text": whatsapp_text,
         "notice_en": channels["notice_en"],
         "notice_ur": channels["notice_ur"],
         "letter_en": letter_en,
