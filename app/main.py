@@ -866,8 +866,7 @@ def get_cloud_proof() -> dict[str, Any]:
 
 def _check_admin(x_roshni_secret: Optional[str]) -> None:
     settings = get_settings()
-    # In local dev mode, allow demo reset with default secret or header
-    if settings.is_cloud_enabled and x_roshni_secret != settings.admin_secret:
+    if settings.is_cloud_enabled and (x_roshni_secret or "").strip() != settings.admin_secret.strip():
         raise HTTPException(status_code=403, detail="Unauthorized: missing or invalid X-Roshni-Secret")
 
 

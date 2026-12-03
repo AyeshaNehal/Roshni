@@ -1,0 +1,14 @@
+.venv/
+.git/
+.local_store/
+.audio_cache/
+.pytest_cache/
+__pycache__/
+web/node_modules/
+web/dist/
+app/static/
+env.yaml
+.env
+Roshni_Antigravity_Pack.zip
+docs/
+tests/
