@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Activity,
@@ -140,6 +140,37 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
     return location.pathname.startsWith(to);
   };
 
+  // Sliding pill indicator for desktop nav tabs
+  const navRef = useRef<HTMLElement | null>(null);
+  const tabRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [pillStyle, setPillStyle] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  const activeNavKey = navItems.find((item) => isActive(item.to))?.to ?? '/';
+
+  const updatePill = () => {
+    const navEl = navRef.current;
+    const activeEl = tabRefs.current[activeNavKey];
+    if (!navEl || !activeEl) return;
+    setPillStyle({
+      left: activeEl.offsetLeft,
+      width: activeEl.offsetWidth,
+      ready: true,
+    });
+  };
+
+  useLayoutEffect(() => {
+    updatePill();
+  }, [activeNavKey, lang, textSize]);
+
+  useEffect(() => {
+    window.addEventListener('resize', updatePill);
+    return () => window.removeEventListener('resize', updatePill);
+  }, [activeNavKey, lang, textSize]);
+
   return (
     <div className="min-h-screen bg-bg text-ink flex flex-col roshni-aura">
       {/* Ultra-Clean Top Navigation Bar (Desktop & Mobile) */}
@@ -164,16 +195,30 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             </div>
           </Link>
 
-          {/* Centered Minimal Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+          {/* Centered Minimal Desktop Nav with Sliding Pill */}
+          <nav ref={navRef} className="relative hidden md:flex items-center gap-1" aria-label="Main navigation">
+            {pillStyle.ready && (
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+                  width: `${pillStyle.width}px`,
+                  transition: 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+                }}
+                className="pointer-events-none absolute left-0 top-0 bottom-0 rounded-full bg-surface shadow-subtle border border-border"
+              />
+            )}
             {navItems.map(({ to, label }) => {
               const active = isActive(to);
               return (
                 <Link
                   key={to}
                   to={to}
-                  className={`relative rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors duration-150 ${
-                    active ? 'text-ink bg-surface shadow-subtle border border-border' : 'text-muted hover:text-ink'
+                  ref={(el) => {
+                    tabRefs.current[to] = el;
+                  }}
+                  className={`relative z-10 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors duration-200 ${
+                    active ? 'text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {label}
@@ -250,9 +295,12 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
         </div>
       </header>
 
-      {/* Main Editorial Canvas */}
+      {/* Main Editorial Canvas — keyed by route for smooth tab transition */}
       <main className="flex-1 pb-24 md:pb-14">
-        <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 animate-page-in">
+        <div
+          key={location.pathname}
+          className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-10 animate-page-in"
+        >
           {children}
         </div>
       </main>
