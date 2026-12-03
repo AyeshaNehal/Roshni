@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Volume2 } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
@@ -169,6 +169,8 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
   const [stepIdx, setStepIdx] = useState(0);
   const [rect, setRect] = useState<RectBox | null>(null);
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const [cardH, setCardH] = useState(310);
 
   useEffect(() => {
     if (open) setStepIdx(0);
@@ -186,6 +188,10 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
 
   const measureTarget = () => {
     setVp({ w: window.innerWidth, h: window.innerHeight });
+    if (cardRef.current) {
+      const h = cardRef.current.offsetHeight;
+      if (h > 80) setCardH(h);
+    }
     if (!step?.target) {
       setRect(null);
       return;
@@ -273,6 +279,7 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
   };
 
   const cardW = Math.min(410, vp.w - 28);
+  const safeH = Math.min(cardH, vp.h - 32);
   let cardStyle: React.CSSProperties;
   let caretPos: 'top' | 'bottom' | 'none' = 'none';
 
@@ -286,23 +293,32 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
     };
   } else {
     const spaceBelow = vp.h - (rect.top + rect.height);
-    const placeBelow = spaceBelow >= 245 || rect.top < 220;
+    const spaceAbove = rect.top;
     const desiredLeft = rect.left + rect.width / 2 - cardW / 2;
     const clampedLeft = Math.max(14, Math.min(vp.w - cardW - 14, desiredLeft));
 
-    if (placeBelow) {
+    if (spaceBelow >= safeH + 24) {
       caretPos = 'top';
       cardStyle = {
         position: 'fixed',
-        top: Math.min(vp.h - 245, rect.top + rect.height + 16),
+        top: rect.top + rect.height + 14,
+        left: clampedLeft,
+        width: cardW,
+      };
+    } else if (spaceAbove >= safeH + 24) {
+      caretPos = 'bottom';
+      cardStyle = {
+        position: 'fixed',
+        top: Math.max(16, rect.top - safeH - 14),
         left: clampedLeft,
         width: cardW,
       };
     } else {
-      caretPos = 'bottom';
+      // Target is tall on a short viewport — anchor cleanly inside bottom-right/center with guaranteed full visibility
+      caretPos = 'none';
       cardStyle = {
         position: 'fixed',
-        bottom: Math.max(16, vp.h - rect.top + 16),
+        top: Math.max(16, vp.h - safeH - 18),
         left: clampedLeft,
         width: cardW,
       };
@@ -334,11 +350,12 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
 
       {/* Bilingual Tour Card */}
       <div
+        ref={cardRef}
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="tour-title"
         style={cardStyle}
-        className="z-[1001] rounded-[22px] border border-border bg-surface p-5 sm:p-6 shadow-2xl animate-page-in"
+        className="z-[1001] max-h-[calc(100vh-32px)] overflow-y-auto rounded-[22px] border border-border bg-surface p-5 shadow-2xl animate-page-in"
       >
         {caretPos === 'top' && (
           <span

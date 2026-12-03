@@ -277,7 +277,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                   ref={(el) => {
                     tabRefs.current[to] = el;
                   }}
-                  className={`relative z-10 rounded-full px-3.5 py-2 text-[14px] font-medium transition-colors duration-200 ${
+                  className={`relative z-10 whitespace-nowrap rounded-full px-3 py-2 text-[13.5px] font-medium transition-colors duration-200 ${
                     active ? 'text-ink' : 'text-muted hover:text-ink'
                   }`}
                 >
