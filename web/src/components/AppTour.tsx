@@ -1,8 +1,14 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { Volume2 } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
+import { speakBrowserFallback } from '@/lib/api';
 
 export interface TourStep {
-  target?: string; // CSS selector e.g. [data-tour="voice-orb"]
+  route: string;
+  target?: string;
+  screenEn: string;
+  screenUr: string;
   titleEn: string;
   bodyEn: string;
   titleUr: string;
@@ -11,65 +17,135 @@ export interface TourStep {
 
 const TOUR_STEPS: TourStep[] = [
   {
-    titleEn: 'Welcome to Roshni',
+    route: '/',
+    screenEn: 'Welcome',
+    screenUr: 'خوش آمدید',
+    titleEn: 'Welcome to Roshni (روشنی)',
     bodyEn:
-      'Roshni reads your electricity bill by photo or Urdu voice, recomputes every rupee with verified NEPRA tariffs (LESCO, IESCO, K-Electric & all 10 DISCOs), and proves errors on your bill.',
+      'Take a full guided tour of every screen. Roshni uses 2 Google ADK agents (Reader & Advocate) and a deterministic audit engine backed by real NEPRA tariffs for LESCO, IESCO, K-Electric & all 10 DISCOs.',
     titleUr: 'روشنی میں خوش آمدید',
     bodyUr:
-      'روشنی تصویر یا اردو آواز سے آپ کا بجلی کا بل پڑھتی ہے، نیپرا ٹیرف کے مطابق ہر روپے کا حساب جانچتی ہے، اور غلطی کی جگہ دکھاتی ہے۔',
+      'ہر اسکرین کا مکمل تعارف دیکھیں۔ روشنی 2 گوگل اے ڈی کے ایجنٹس اور نیپرا ٹیرف انجن کے ذریعے لیسکو، آئیسکو، کے الیکٹرک اور تمام کمپنیوں کے بل جانچتی ہے۔',
   },
   {
+    route: '/',
     target: '[data-tour="voice-orb"]',
-    titleEn: 'Talk to the 60fps Voice Orb',
+    screenEn: 'Home · Voice Studio',
+    screenUr: 'ہوم · وائس اسٹوڈیو',
+    titleEn: '60fps Voice Orb & Engine-Verified Q&A',
     bodyEn:
-      'Hold the luminous orb to ask questions in Urdu, Roman Urdu, or English — it moves with your voice. Or tap any engine-verified question below it.',
-    titleUr: 'وائس آرب سے بول کر پوچھیں',
+      'Hold the luminous orb to ask questions in Urdu, Roman Urdu, or English — it ripples with your voice. Every answer comes from deterministic tools, never LLM guesses.',
+    titleUr: 'وائس آرب اور انجن سے تصدیق شدہ سوالات',
     bodyUr:
-      'اردو یا انگریزی میں سوال پوچھنے کے لیے آرب کو دبائے رکھیں — یہ آپ کی آواز کے ساتھ حرکت کرتا ہے۔',
+      'اردو یا انگریزی میں سوال پوچھنے کے لیے آرب کو دبائیں — یہ آپ کی آواز کے ساتھ حرکت کرتا ہے۔ ہر جواب انجن کے اصل حساب سے آتا ہے۔',
   },
   {
-    target: '[data-tour="capture-btn"]',
-    titleEn: 'Choose Your City & Scan a Bill',
+    route: '/capture',
+    target: '[data-tour="city-selector"]',
+    screenEn: 'Capture · Step 1',
+    screenUr: 'تصویر · مرحلہ 1',
+    titleEn: 'Pick Your City → Exact DISCO Rules',
     bodyEn:
-      'Pick your city (Karachi → K-Electric, Lahore → LESCO, Islamabad → IESCO, and more), then snap or upload your bill. Our Reader agent extracts fields with confidence boxes.',
-    titleUr: 'شہر منتخب کریں اور بل اسکین کریں',
+      'Choose from 26 verified Pakistani cities (Karachi → K-Electric, Lahore → LESCO, Islamabad/Rawalpindi → IESCO, Faisalabad → FESCO, Multan → MEPCO, etc.). Roshni automatically applies that provider’s NEPRA tariff & helpline.',
+    titleUr: 'اپنا شہر منتخب کریں ← درست بجلی کمپنی',
     bodyUr:
-      'اپنا شہر منتخب کریں (کراچی، لاہور، اسلام آباد وغیرہ) اور بل کی تصویر لیں۔ ریڈر ایجنٹ تمام خانے خودکار پڑھ لیتا ہے۔',
+      'پاکستان کے 26 تصدیق شدہ شہروں میں سے انتخاب کریں (کراچی ← کے الیکٹرک، لاہور ← لیسکو، اسلام آباد ← آئیسکو)۔ روشنی خودکار اس کمپنی کے قواعد لاگو کرتی ہے۔',
   },
   {
-    target: '[data-tour="meter-btn"]',
-    titleEn: 'Prove It with Meter Check',
+    route: '/capture',
+    target: '[data-tour="bill-scanner"]',
+    screenEn: 'Capture · Step 2',
+    screenUr: 'تصویر · مرحلہ 2',
+    titleEn: 'Camera Guide, Scan Sweep & Sample Bills',
     bodyEn:
-      'A meter only goes up. Photograph your meter display or type the digits — if the meter is lower than the bill claims, Roshni flags an Impossible Reading (C10).',
-    titleUr: 'میٹر چیک سے ثابت کریں',
+      'Photograph a bill with spoken camera guidance or pick any fictional LESCO/IESCO/K-Electric bill. Our Reader agent extracts every field with confidence scores and bounding boxes, flagging low-confidence fields for confirmation.',
+    titleUr: 'کیمرہ گائیڈ، اسکین اور نمونہ بل',
     bodyUr:
-      'میٹر صرف آگے بڑھتا ہے۔ اپنے میٹر کی تصویر لیں — اگر میٹر بل کی ریڈنگ سے کم ہے تو روشنی فوراً ناممکن ریڈنگ (C10) پکڑ لیتی ہے۔',
+      'بولتی کیمرہ رہنمائی کے ساتھ بل کی تصویر لیں یا کوئی بھی لیسکو/آئیسکو/کے الیکٹرک نمونہ بل چنیں۔ ریڈر ایجنٹ ہر خانے کو اعتماد کے فیصد کے ساتھ پڑھتا ہے۔',
   },
   {
-    target: '[data-tour="demo-bills"]',
-    titleEn: 'Try Instant Demo Bills',
+    route: '/verdict/bill-demo-nov-red',
+    target: '[data-tour="verdict-hero"]',
+    screenEn: 'Verdict & Evidence Lens',
+    screenUr: 'نتیجہ اور ایویڈنس لینز',
+    titleEn: 'Verdict Dial, Rupee Flow & Evidence Lens',
     bodyEn:
-      'Open November 2026 (Red) to explore the Verdict Dial, Rupee Flow, Evidence Lens highlight, Solar Net-Metering (C11), and Receipt Check (C8) right away.',
-    titleUr: 'فوری ڈیمو بل آزمائیں',
+      'Hear the verdict in Urdu, switch live between LESCO/IESCO/K-Electric tariffs, explore Rupee Flow to see where every rupee went, and tap "Show me where" to pan & zoom directly onto the wrong line on your bill photo.',
+    titleUr: 'نتیجہ ڈائل، روپیہ فلو اور ایویڈنس لینز',
     bodyUr:
-      'نومبر 2026 کا بل کھول کر نتیجہ ڈائل، روپیہ فلو، ایویڈنس لینز اور سولر نیٹ میٹرنگ فوراً آزمائیں۔',
+      'اردو میں نتیجہ سنیں، روپیہ فلو میں ہر مد کا حساب دیکھیں، اور "کہاں غلطی ہے، دکھائیں" دبا کر اپنے بل کی تصویر پر غلط لائن کو زوم کر کے دیکھیں۔',
   },
   {
-    target: '[data-tour="nav-bar"]',
-    titleEn: 'Your Full Consumer Toolkit',
+    route: '/verdict/bill-demo-nov-red',
+    target: '[data-tour="solar-receipt"]',
+    screenEn: 'Verdict · Solar & Receipt',
+    screenUr: 'نتیجہ · سولر اور رسید',
+    titleEn: 'Solar Net-Metering (C11) & Receipt Check (C8)',
     bodyEn:
-      'Switch smoothly between Cases (with SHA-256 live Tamper Test & SMS/WhatsApp complaints), History (Slab Guard & What-If), Cloud Proof, and Accessibility settings.',
-    titleUr: 'آپ کا مکمل ٹول کٹ',
+      'Green meter solar owners can verify exported kWh credits (C11). Paid on time via Bank/JazzCash/Easypaisa yet charged arrears? Run Payment Receipt Check (C8) right here.',
+    titleUr: 'سولر نیٹ میٹرنگ (C11) اور ادائیگی رسید (C8)',
     bodyUr:
-      'کیسز (ٹیمپر ٹیسٹ اور ایس ایم ایس شکایت)، ریکارڈ (سلیب گارڈ اور واٹ اِف)، کلاؤڈ ثبوت اور ترتیبات کے درمیان آسانی سے جائیں۔',
+      'گرین میٹر صارفین اپنے ایکسپورٹ سولر یونٹس کا کریڈٹ جانچ سکتے ہیں (C11)، اور وقت پر ادائیگی کے باوجود لگنے والے بقایاجات چیک کر سکتے ہیں (C8)۔',
   },
   {
-    titleEn: "You're all set!",
+    route: '/meter/bill-demo-nov-red',
+    target: '[data-tour="meter-header"]',
+    screenEn: 'Meter Check (C10)',
+    screenUr: 'میٹر چیک (C10)',
+    titleEn: 'A Meter Only Goes Up',
     bodyEn:
-      'Pull the glowing brass cord in the top-right corner anytime for Dark Mode, or click "? App Tour" whenever you want to replay this guide.',
-    titleUr: 'آپ بالکل تیار ہیں!',
+      'Photograph your physical meter display or type the kWh digits. If today’s meter register is lower than what the bill claimed earlier, Roshni proves an Impossible Reading (Critical C10).',
+    titleUr: 'میٹر صرف آگے بڑھتا ہے',
     bodyUr:
-      'ڈارک موڈ کے لیے اوپر دائیں جانب لٹکی ڈوری کھینچیں، یا کسی بھی وقت "? App Tour" بٹن سے یہ گائیڈ دوبارہ دیکھیں۔',
+      'اپنے میٹر کی تصویر لیں یا ہندسے لکھیں۔ اگر آج میٹر پر بل میں لکھی ریڈنگ سے کم نمبر ہے تو روشنی فوری ناممکن ریڈنگ (C10) ثابت کر دیتی ہے۔',
+  },
+  {
+    route: '/complaint/case-demo-nov-01',
+    target: '[data-tour="complaint-gate"]',
+    screenEn: 'Complaint Pack',
+    screenUr: 'شکایت نامہ',
+    titleEn: 'Bilingual PDF, Approval Gate & One-Tap SMS/WhatsApp',
+    bodyEn:
+      'Preview your Urdu & English formal letter addressed to your exact DISCO or Level 2 NEPRA regional office. Approve to unlock the audit PDF, one-tap SMS (8119 for KE / 118 for DISCOs), and WhatsApp share.',
+    titleUr: 'دو لسانی پی ڈی ایف، منظوری اور ایس ایم ایس/واٹس ایپ',
+    bodyUr:
+      'اپنی بجلی کمپنی یا نیپرا کے نام اردو و انگریزی شکایت نامہ دیکھیں۔ منظوری کے بعد پی ڈی ایف، ایک کلک ایس ایم ایس (8119 / 118) اور واٹس ایپ شیئر کھل جاتا ہے۔',
+  },
+  {
+    route: '/verify/case-demo-nov-01',
+    target: '[data-tour="verify-shield"]',
+    screenEn: 'Case Locker Verify',
+    screenUr: 'کیس لاکر تصدیق',
+    titleEn: 'SHA-256 Hash Chain & Live Tamper Test',
+    bodyEn:
+      'Every bill, reading, finding, and approval is chained with SHA-256 hashes. Click "Run Live Tamper Test" to mutate one entry and watch the shield turn red naming the exact altered entry.',
+    titleUr: 'SHA-256 ہیش چین اور لائیو ٹیمپر ٹیسٹ',
+    bodyUr:
+      'ہر بل، ثبوت اور منظوری SHA-256 ہیش سے محفوظ ہے۔ "لائیو ٹیمپر ٹیسٹ" دبا کر دیکھیں کہ کسی ایک اندراج میں تبدیلی پر شیلڈ فوراً سرخ ہو جاتی ہے۔',
+  },
+  {
+    route: '/history',
+    target: '[data-tour="slab-guard"]',
+    screenEn: 'History & Slab Guard',
+    screenUr: 'ریکارڈ اور سلیب گارڈ',
+    titleEn: 'Slab Guard, 200 kWh Protected Cliff & What-If',
+    bodyEn:
+      'Track your 12-month usage against Pakistan’s 200 kWh Protected tariff cliff, see how many units remain before crossing a slab, and drag the What-If sliders to simulate AC savings.',
+    titleUr: 'سلیب گارڈ، 200 یونٹ پروٹیکٹڈ مانیٹر اور واٹ اِف',
+    bodyUr:
+      'پاکستان کے 200 یونٹ پروٹیکٹڈ ٹیرف، 12 مہینے کے ریکارڈ اور اے سی کی بچت کا اندازہ لگانے والے واٹ اِف سمیولیٹر کو یہاں دیکھیں۔',
+  },
+  {
+    route: '/cloud-proof',
+    target: '[data-tour="cloud-services"]',
+    screenEn: 'Cloud Proof & Finish',
+    screenUr: 'کلاؤڈ ثبوت اور اختتام',
+    titleEn: 'Google Cloud Proof, Trace & Pull-Cord Switch',
+    bodyEn:
+      'Inspect live Google Cloud services (Vertex AI, Cloud TTS, Firestore, GCS, Cloud Run, Scheduler) and per-audit cost. Pull the brass cord in the top-right for Dark Mode, or click "? App Tour" anytime!',
+    titleUr: 'گوگل کلاؤڈ ثبوت، ٹریس اور ڈارک موڈ ڈوری',
+    bodyUr:
+      'تمام گوگل کلاؤڈ سروسز اور فی بل لاگت دیکھیں۔ ڈارک موڈ کے لیے اوپر دائیں لٹکی ڈوری کھینچیں، یا "? App Tour" سے یہ ٹور دوبارہ چلائیں!',
   },
 ];
 
@@ -86,7 +162,10 @@ interface RectBox {
 }
 
 export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
-  const { lang } = useAppPrefs();
+  const { lang, setLang } = useAppPrefs();
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const [stepIdx, setStepIdx] = useState(0);
   const [rect, setRect] = useState<RectBox | null>(null);
   const [vp, setVp] = useState({ w: window.innerWidth, h: window.innerHeight });
@@ -96,6 +175,14 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
   }, [open]);
 
   const step = TOUR_STEPS[stepIdx];
+
+  // Auto-navigate to the step's route if we aren't already on it
+  useEffect(() => {
+    if (!open || !step) return;
+    if (location.pathname !== step.route) {
+      navigate(step.route);
+    }
+  }, [open, stepIdx, step?.route, location.pathname, navigate]);
 
   const measureTarget = () => {
     setVp({ w: window.innerWidth, h: window.innerHeight });
@@ -109,7 +196,6 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
       return;
     }
     const r = el.getBoundingClientRect();
-    // Only spotlight if visible in layout
     if (r.width === 0 || r.height === 0) {
       setRect(null);
       return;
@@ -124,24 +210,27 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
   };
 
   useLayoutEffect(() => {
-    if (!open) return;
-    if (step?.target) {
-      const el = document.querySelector(step.target) as HTMLElement | null;
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (!open || !step) return;
+    const scrollAndMeasure = () => {
+      if (step.target) {
+        const el = document.querySelector(step.target) as HTMLElement | null;
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
-    }
-    const t1 = setTimeout(measureTarget, 80);
-    const t2 = setTimeout(measureTarget, 340);
+      measureTarget();
+    };
+    const t1 = setTimeout(scrollAndMeasure, 160);
+    const t2 = setTimeout(measureTarget, 480);
+    const t3 = setTimeout(measureTarget, 850);
     window.addEventListener('resize', measureTarget);
     window.addEventListener('scroll', measureTarget, true);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      clearTimeout(t3);
       window.removeEventListener('resize', measureTarget);
       window.removeEventListener('scroll', measureTarget, true);
     };
-  }, [open, stepIdx]);
+  }, [open, stepIdx, location.pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -158,10 +247,11 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
 
   const isFirst = stepIdx === 0;
   const isLast = stepIdx === TOUR_STEPS.length - 1;
-  const title = lang === 'ur' ? step.titleUr : step.titleEn;
-  const body = lang === 'ur' ? step.bodyUr : step.bodyEn;
+  const isUrdu = lang === 'ur';
+  const screenLabel = isUrdu ? step.screenUr : step.screenEn;
+  const title = isUrdu ? step.titleUr : step.titleEn;
+  const body = isUrdu ? step.bodyUr : step.bodyEn;
 
-  // Build SVG evenodd spotlight cutout path with 16px rounded corners
   const buildSpotlightPath = () => {
     const outer = `M 0 0 H ${vp.w} V ${vp.h} H 0 Z`;
     if (!rect) return outer;
@@ -182,8 +272,7 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
     return `${outer} ${inner}`;
   };
 
-  // Compute smart tooltip coordinates (centered modal if no target, or anchored above/below target)
-  const cardW = Math.min(380, vp.w - 32);
+  const cardW = Math.min(410, vp.w - 28);
   let cardStyle: React.CSSProperties;
   let caretPos: 'top' | 'bottom' | 'none' = 'none';
 
@@ -197,15 +286,15 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
     };
   } else {
     const spaceBelow = vp.h - (rect.top + rect.height);
-    const placeBelow = spaceBelow >= 220 || rect.top < 200;
+    const placeBelow = spaceBelow >= 245 || rect.top < 220;
     const desiredLeft = rect.left + rect.width / 2 - cardW / 2;
-    const clampedLeft = Math.max(16, Math.min(vp.w - cardW - 16, desiredLeft));
+    const clampedLeft = Math.max(14, Math.min(vp.w - cardW - 14, desiredLeft));
 
     if (placeBelow) {
       caretPos = 'top';
       cardStyle = {
         position: 'fixed',
-        top: Math.min(vp.h - 210, rect.top + rect.height + 16),
+        top: Math.min(vp.h - 245, rect.top + rect.height + 16),
         left: clampedLeft,
         width: cardW,
       };
@@ -223,17 +312,11 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
   return (
     <div className="fixed inset-0 z-[1000]" role="presentation">
       {/* SVG Spotlight Overlay */}
-      <svg
-        width={vp.w}
-        height={vp.h}
-        className="fixed inset-0 h-full w-full"
-        aria-hidden="true"
-      >
+      <svg width={vp.w} height={vp.h} className="fixed inset-0 h-full w-full" aria-hidden="true">
         <path
           d={buildSpotlightPath()}
           fill="rgba(11, 13, 24, 0.62)"
           fillRule="evenodd"
-          style={{ transition: 'd 220ms ease-out' }}
         />
         {rect && (
           <rect
@@ -249,13 +332,13 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
         )}
       </svg>
 
-      {/* Floating Editorial Tour Card */}
+      {/* Bilingual Tour Card */}
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="tour-title"
         style={cardStyle}
-        className="z-[1001] rounded-[22px] border border-border bg-surface p-6 text-center shadow-2xl animate-page-in"
+        className="z-[1001] rounded-[22px] border border-border bg-surface p-5 sm:p-6 shadow-2xl animate-page-in"
       >
         {caretPos === 'top' && (
           <span
@@ -270,22 +353,81 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
           />
         )}
 
-        <h2 id="tour-title" className="font-serif text-[20px] font-semibold text-ink">
+        {/* Top row: Screen pill + Inline English / Urdu switcher + Speak Aloud */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className="rounded-full bg-primary-tint px-3 py-0.5 text-[11.5px] font-semibold text-primary">
+            {screenLabel}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => speakBrowserFallback(`${title}. ${body}`, isUrdu ? 'ur' : 'en')}
+              aria-label="Read tour step aloud"
+              title="Speak step"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-border bg-bg text-primary hover:border-primary/40"
+            >
+              <Volume2 className="h-3.5 w-3.5" />
+            </button>
+            <div className="flex items-center rounded-full border border-border bg-bg p-0.5 text-[11px] font-semibold">
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`rounded-full px-2 py-0.5 transition-colors ${
+                  !isUrdu ? 'bg-primary text-primary-on' : 'text-muted'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('ur')}
+                className={`rounded-full px-2 py-0.5 transition-colors ${
+                  isUrdu ? 'bg-primary text-primary-on' : 'text-muted'
+                }`}
+              >
+                اردو
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <h2
+          id="tour-title"
+          className={`font-serif text-[19px] font-semibold text-ink text-center ${
+            isUrdu ? 'font-urdu text-[21px] leading-relaxed' : ''
+          }`}
+        >
           {title}
         </h2>
-        <p className="mt-2.5 text-[14.5px] leading-relaxed text-muted">
+        <p
+          className={`mt-2 text-[14px] leading-relaxed text-muted text-center ${
+            isUrdu ? 'font-urdu text-[15.5px] leading-[1.95]' : ''
+          }`}
+        >
           {body}
         </p>
 
-        {/* Controls matching Aashna's clean Skip / Back / Next (N of 7) layout */}
-        <div className="mt-6 flex items-center justify-between gap-2">
+        {/* Progress dots */}
+        <div className="mt-4 flex items-center justify-center gap-1" aria-hidden="true">
+          {TOUR_STEPS.map((_, i) => (
+            <span
+              key={i}
+              className={`h-1.5 rounded-full transition-all duration-200 ${
+                i === stepIdx ? 'w-5 bg-primary' : 'w-1.5 bg-border'
+              }`}
+            />
+          ))}
+        </div>
+
+        {/* Navigation Controls */}
+        <div className="mt-5 flex items-center justify-between gap-2">
           {!isLast ? (
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-2 text-[13.5px] font-semibold text-muted hover:text-ink transition-colors"
+              className="min-h-[38px] px-2 text-[13px] font-semibold text-muted hover:text-ink transition-colors"
             >
-              {lang === 'ur' ? 'چھوڑیں' : 'Skip tour'}
+              {isUrdu ? 'چھوڑیں' : 'Skip tour'}
             </button>
           ) : (
             <span />
@@ -296,24 +438,28 @@ export const AppTour: React.FC<AppTourProps> = ({ open, onClose }) => {
               <button
                 type="button"
                 onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
-                className="min-h-[40px] px-3 text-[14px] font-semibold text-primary hover:opacity-80 transition-opacity"
+                className="min-h-[38px] px-3 text-[13.5px] font-semibold text-primary hover:opacity-80"
               >
-                {lang === 'ur' ? 'پیچھے' : 'Back'}
+                {isUrdu ? 'پیچھے' : 'Back'}
               </button>
             )}
             <button
               type="button"
               onClick={() => {
-                if (isLast) onClose();
-                else setStepIdx((i) => i + 1);
+                if (isLast) {
+                  onClose();
+                  navigate('/');
+                } else {
+                  setStepIdx((i) => i + 1);
+                }
               }}
-              className="min-h-[42px] rounded-full bg-primary px-5 text-[14px] font-semibold text-primary-on shadow-subtle hover:bg-primary-strong transition-colors"
+              className="min-h-[40px] rounded-full bg-primary px-5 text-[13.5px] font-semibold text-primary-on shadow-subtle hover:bg-primary-strong transition-colors"
             >
               {isLast
-                ? lang === 'ur'
+                ? isUrdu
                   ? 'مکمل'
                   : 'Finish'
-                : lang === 'ur'
+                : isUrdu
                 ? `اگلا (${stepIdx + 1}/${TOUR_STEPS.length})`
                 : `Next (${stepIdx + 1} of ${TOUR_STEPS.length})`}
             </button>

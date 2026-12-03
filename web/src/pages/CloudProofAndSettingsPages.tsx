@@ -74,7 +74,7 @@ export const CloudProofPage: React.FC = () => {
       </div>
 
       {/* Hairline Services Ledger */}
-      <section className="rounded-lg border border-border bg-surface shadow-subtle overflow-hidden">
+      <section data-tour="cloud-services" className="rounded-lg border border-border bg-surface shadow-subtle overflow-hidden">
         <div className="border-b border-border px-6 py-4">
           <h2 className="font-serif text-lg font-semibold text-ink">
             Services in Use <span className="font-mono text-sm font-normal text-muted">({proof.services?.length})</span>

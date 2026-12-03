@@ -157,7 +157,7 @@ export const ComplaintPage: React.FC = () => {
       </section>
 
       {/* Explicit Approval Gate */}
-      <section className="rounded-lg border-2 border-primary bg-surface p-5 shadow-card space-y-4">
+      <section data-tour="complaint-gate" className="rounded-lg border-2 border-primary bg-surface p-5 shadow-card space-y-4">
         <div className="flex items-start gap-3">
           {approved ? (
             <CheckCircle2 className="h-6 w-6 text-ok shrink-0 mt-0.5" />

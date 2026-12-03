@@ -152,7 +152,7 @@ export const CapturePage: React.FC = () => {
       </header>
 
       {/* Step 1: Select City -> Auto-Match Official DISCO & NEPRA Rules */}
-      <section className="rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-subtle space-y-4">
+      <section data-tour="city-selector" className="rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-subtle space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <MapPin className="h-4 w-4 text-primary shrink-0" />
@@ -224,7 +224,7 @@ export const CapturePage: React.FC = () => {
       )}
 
       {/* Step 2: Camera Guide + Scan Sweep + Fictional Sample Bills */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div data-tour="bill-scanner" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 space-y-4">
           <div className="relative overflow-hidden rounded-lg border border-border bg-[#0D1020] aspect-[3/4] max-h-[500px] w-full flex items-center justify-center shadow-card">
             {scanning && scanPreview ? (

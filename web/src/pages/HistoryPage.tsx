@@ -73,7 +73,7 @@ export const HistoryPage: React.FC = () => {
       </header>
 
       {/* Slab Guard — Refined Editorial Card */}
-      <section className="rounded-lg border border-border bg-surface p-6 shadow-card space-y-5">
+      <section data-tour="slab-guard" className="rounded-lg border border-border bg-surface p-6 shadow-card space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-[11.5px] font-semibold uppercase tracking-[0.1em] text-major">

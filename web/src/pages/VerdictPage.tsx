@@ -176,7 +176,7 @@ export const VerdictPage: React.FC = () => {
       <audio ref={audioRef} preload="none" />
 
       {/* Refined Verdict Header Card */}
-      <section className="rounded-lg border border-border bg-surface p-6 sm:p-8 shadow-card">
+      <section data-tour="verdict-hero" className="rounded-lg border border-border bg-surface p-6 sm:p-8 shadow-card">
         <div className="flex flex-col md:flex-row items-center gap-8">
           <VerdictDial score={audit.score} verdict={audit.verdict} />
 
@@ -360,7 +360,7 @@ export const VerdictPage: React.FC = () => {
       </section>
 
       {/* Extra Deterministic Checks: Solar Net-Metering (C11) & Payment Receipt (C8) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div data-tour="solar-receipt" className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <section className="rounded-lg border border-border bg-surface shadow-subtle overflow-hidden">
           <button
             type="button"

@@ -77,7 +77,7 @@ export const MeterCheckPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
+      <header data-tour="meter-header" className="space-y-2">
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">{t('meterTitle')}</h1>
         <div className="rounded-lg border-2 border-primary/30 bg-primary-tint/50 p-4 flex items-start gap-3">
           <Gauge className="h-6 w-6 text-primary shrink-0 mt-0.5" />

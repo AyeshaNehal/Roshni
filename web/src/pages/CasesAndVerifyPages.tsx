@@ -181,6 +181,7 @@ export const VerifyPage: React.FC = () => {
 
       {/* Delicate Shield Banner */}
       <section
+        data-tour="verify-shield"
         className={`rounded-lg border p-6 shadow-card transition-colors duration-300 ${
           ok ? 'border-ok/40 bg-ok/5' : 'border-critical/50 bg-critical/5'
         }`}
