@@ -22,7 +22,7 @@ from app.agents.reader import (
 )
 from app.config import BASE_DIR, get_settings
 from app.engine.audit import compute_what_if, run_audit
-from app.engine.rulepack import infer_rulepack_for_disco, list_rulepacks, load_channels, load_rulepack
+from app.engine.rulepack import infer_rulepack_for_disco, list_rulepacks, load_channels, load_cities, load_rulepack, lookup_city
 from app.engine.slabguard import compute_slab_guard
 from app.engine.trend import compute_trend
 from app.models import (
@@ -90,6 +90,11 @@ def get_rulepacks() -> dict[str, Any]:
     return {"rulepacks": list_rulepacks(), "channels": load_channels()}
 
 
+@app.get("/api/cities")
+def get_cities() -> dict[str, Any]:
+    return load_cities()
+
+
 @app.get("/api/samples")
 def list_samples() -> dict[str, Any]:
     settings = get_settings()
@@ -142,6 +147,8 @@ async def upload_bill(
     file: Optional[UploadFile] = File(default=None),
     sample_filename: Optional[str] = Form(default=None),
     household_id: str = Form(default="demo-house-1"),
+    city: Optional[str] = Form(default=None),
+    rulepack_id: Optional[str] = Form(default=None),
 ) -> dict[str, Any]:
     """Upload a bill photo (or select a fictional sample bill) and run Reader extraction."""
     store = get_store()
@@ -166,9 +173,22 @@ async def upload_bill(
     stored_path = store.save_bytes(f"bills/{bid}_{fname}", content, content_type=ctype)
     extraction, meta = extract_bill_from_image(content, mime_type=ctype, filename_hint=fname)
 
+    # Resolve DISCO & rulepack from user-selected city (Karachi -> K-Electric, Lahore -> LESCO, Islamabad -> IESCO, etc.)
+    city_info = lookup_city(city)
+    resolved_rulepack = rulepack_id
+    if city_info:
+        resolved_rulepack = resolved_rulepack or city_info["rulepack_id"]
+        if not extraction.disco_name.value or sample_filename is None:
+            extraction.disco_name.value = city_info["disco_name"]
+            extraction.disco_name.confidence = 0.99
+    if not resolved_rulepack:
+        resolved_rulepack = infer_rulepack_for_disco(extraction.disco_name.value)
+
     bill = BillRecord(
         id=bid,
         household_id=household_id,
+        city=city_info["city"] if city_info else city,
+        rulepack_id=resolved_rulepack,
         image_path=stored_path,
         image_url=store.get_file_url(stored_path),
         extraction=extraction,
@@ -280,7 +300,7 @@ def audit_bill(bid: str, payload: dict[str, Any] = Body(default={})) -> dict[str
     if not bill:
         raise HTTPException(status_code=404, detail="Bill not found")
 
-    rulepack_id = payload.get("rulepack_id") or infer_rulepack_for_disco(bill.extraction.disco_name.value)
+    rulepack_id = payload.get("rulepack_id") or bill.rulepack_id or infer_rulepack_for_disco(bill.extraction.disco_name.value)
     t0 = time.perf_counter()
     prior_bills = [b for b in store.list_bills(bill.household_id) if b.id != bid and b.created_at <= bill.created_at]
     meters = store.list_meter_readings(bill.household_id, bill_id=bid)

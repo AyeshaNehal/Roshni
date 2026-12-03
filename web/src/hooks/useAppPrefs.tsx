@@ -17,6 +17,8 @@ interface AppPrefsContextValue {
   setTextSize: (s: 'normal' | 'large') => void;
   contrast: 'normal' | 'high';
   setContrast: (c: 'normal' | 'high') => void;
+  city: string;
+  setCity: (c: string) => void;
   t: (key: string) => string;
   showToast: (message: string, undo?: { label: string; fn: () => void }) => void;
   toasts: ToastItem[];
@@ -48,6 +50,7 @@ export const AppPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [theme, setThemeState] = useState<'light' | 'dark'>(() => safeGet('roshni_theme', 'light') as 'light' | 'dark');
   const [textSize, setTextSizeState] = useState<'normal' | 'large'>(() => safeGet('roshni_size', 'normal') as 'normal' | 'large');
   const [contrast, setContrastState] = useState<'normal' | 'high'>(() => safeGet('roshni_contrast', 'normal') as 'normal' | 'high');
+  const [city, setCityState] = useState<string>(() => safeGet('roshni_city', 'Karachi'));
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [traceOpen, setTraceOpen] = useState(false);
 
@@ -66,6 +69,10 @@ export const AppPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const setContrast = (c: 'normal' | 'high') => {
     setContrastState(c);
     safeSet('roshni_contrast', c);
+  };
+  const setCity = (c: string) => {
+    setCityState(c);
+    safeSet('roshni_city', c);
   };
 
   useEffect(() => {
@@ -100,6 +107,8 @@ export const AppPrefsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setTextSize,
         contrast,
         setContrast,
+        city,
+        setCity,
         t,
         showToast,
         toasts,

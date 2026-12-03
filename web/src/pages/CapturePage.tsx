@@ -1,12 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Camera, Upload, Volume2, Sparkles, Loader2, CheckCircle2 } from 'lucide-react';
+import { Camera, Upload, Volume2, Loader2, CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
 import { apiJson, compressImageFile, speakBrowserFallback } from '@/lib/api';
 import { DisclaimerBar } from '@/components/Layout';
 
+interface CityItem {
+  city: string;
+  province: string;
+  disco_code: string;
+  disco_name: string;
+  rulepack_id: string;
+  helpline: string;
+  featured: boolean;
+}
+
 export const CapturePage: React.FC = () => {
-  const { lang, t, showToast } = useAppPrefs();
+  const { lang, city, setCity, t, showToast } = useAppPrefs();
   const navigate = useNavigate();
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -16,11 +26,15 @@ export const CapturePage: React.FC = () => {
   const [scanning, setScanning] = useState(false);
   const [scanPreview, setScanPreview] = useState<string | null>(null);
   const [samples, setSamples] = useState<any[]>([]);
+  const [cities, setCities] = useState<CityItem[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     apiJson('/api/samples')
       .then((d) => setSamples(d.sample_bills || []))
+      .catch(() => {});
+    apiJson('/api/cities')
+      .then((d) => setCities(d.cities || []))
       .catch(() => {});
     return () => {
       if (videoRef.current?.srcObject) {
@@ -28,6 +42,9 @@ export const CapturePage: React.FC = () => {
       }
     };
   }, []);
+
+  const selectedCity = cities.find((c) => c.city === city) || cities[0] || null;
+  const featuredCities = cities.filter((c) => c.featured);
 
   const startCamera = async () => {
     setError(null);
@@ -54,11 +71,15 @@ export const CapturePage: React.FC = () => {
     canvas.width = videoRef.current.videoWidth || 1080;
     canvas.height = videoRef.current.videoHeight || 1440;
     canvas.getContext('2d')?.drawImage(videoRef.current, 0, 0);
-    canvas.toBlob(async (blob) => {
-      if (!blob) return;
-      const file = new File([blob], 'captured_bill.jpg', { type: 'image/jpeg' });
-      await submitFile(file);
-    }, 'image/jpeg', 0.88);
+    canvas.toBlob(
+      async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], 'captured_bill.jpg', { type: 'image/jpeg' });
+        await submitFile(file);
+      },
+      'image/jpeg',
+      0.88
+    );
   };
 
   const submitFile = async (rawFile: File) => {
@@ -70,8 +91,12 @@ export const CapturePage: React.FC = () => {
       const fd = new FormData();
       fd.append('file', compressed);
       fd.append('household_id', 'demo-house-1');
+      if (selectedCity) {
+        fd.append('city', selectedCity.city);
+        fd.append('rulepack_id', selectedCity.rulepack_id);
+      }
       const data = await apiJson('/api/bills', { method: 'POST', body: fd });
-      showToast('Bill extracted by Reader agent');
+      showToast(`Bill extracted using ${selectedCity?.disco_code || 'NEPRA'} rules`);
       navigate(`/confirm/${data.bill.id}`);
     } catch (e: any) {
       setError(e.message || 'Could not read bill. Please try again.');
@@ -87,10 +112,13 @@ export const CapturePage: React.FC = () => {
       const fd = new FormData();
       fd.append('sample_filename', sample.filename);
       fd.append('household_id', 'demo-house-1');
-      // Brief pause so the signature light-sweep scan animation is visible
-      await new Promise((r) => setTimeout(r, 750));
+      if (selectedCity) {
+        fd.append('city', selectedCity.city);
+        fd.append('rulepack_id', selectedCity.rulepack_id);
+      }
+      await new Promise((r) => setTimeout(r, 700));
       const data = await apiJson('/api/bills', { method: 'POST', body: fd });
-      showToast('Sample bill extracted with bounding boxes');
+      showToast(`Sample extracted with ${selectedCity?.disco_code || 'NEPRA'} tariff rules`);
       navigate(`/confirm/${data.bill.id}`);
     } catch (e: any) {
       setError(e.message || 'Upload failed');
@@ -99,11 +127,13 @@ export const CapturePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink">{t('captureTitle')}</h1>
-          <p className="text-muted">{t('captureHint')}</p>
+    <div className="space-y-8">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1">
+          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-muted">
+            Step 1: City &amp; Provider · Step 2: Bill Photo
+          </p>
+          <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-ink">{t('captureTitle')}</h1>
         </div>
         <button
           type="button"
@@ -112,7 +142,7 @@ export const CapturePage: React.FC = () => {
             setSpokenGuide(next);
             if (next) speakBrowserFallback(t('cameraGuidanceReady'), lang);
           }}
-          className={`inline-flex min-h-[48px] items-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold ${
+          className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 text-[13px] font-medium transition-colors ${
             spokenGuide ? 'border-primary bg-primary-tint text-primary' : 'border-border bg-surface text-ink'
           }`}
         >
@@ -121,58 +151,122 @@ export const CapturePage: React.FC = () => {
         </button>
       </header>
 
+      {/* Step 1: Select City -> Auto-Match Official DISCO & NEPRA Rules */}
+      <section className="rounded-lg border border-border bg-surface p-5 sm:p-6 shadow-subtle space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <MapPin className="h-4 w-4 text-primary shrink-0" />
+            <div>
+              <h2 className="font-serif text-lg font-semibold text-ink">
+                1. Choose your city
+              </h2>
+              <p className="text-[13px] text-muted">
+                We apply your exact regional electricity provider&apos;s NEPRA tariff &amp; complaint office.
+              </p>
+            </div>
+          </div>
+
+          <select
+            aria-label="Select your city in Pakistan"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            className="min-h-[44px] rounded-full border border-border bg-bg px-4 text-[14px] font-medium text-ink focus:border-primary"
+          >
+            {cities.map((c) => (
+              <option key={c.city} value={c.city}>
+                {c.city} — {c.disco_code} ({c.province})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Quick Major City Chips */}
+        <div className="flex flex-wrap gap-1.5">
+          {featuredCities.map((c) => {
+            const active = c.city === city;
+            return (
+              <button
+                key={c.city}
+                type="button"
+                onClick={() => setCity(c.city)}
+                className={`min-h-[36px] rounded-full border px-3.5 py-1 text-[12.5px] font-medium transition-colors ${
+                  active
+                    ? 'border-primary bg-primary text-primary-on'
+                    : 'border-border bg-bg/60 text-ink/85 hover:border-primary/40'
+                }`}
+              >
+                {c.city} <span className="opacity-75">· {c.disco_code}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Matched Official Provider Strip */}
+        {selectedCity && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3.5 text-[13px]">
+            <div className="flex items-center gap-2 text-ink">
+              <ShieldCheck className="h-4 w-4 text-ok shrink-0" />
+              <span>
+                Active Provider: <strong>{selectedCity.disco_name}</strong>
+              </span>
+            </div>
+            <span className="font-mono text-[12px] text-muted num">
+              Helpline: {selectedCity.helpline}
+            </span>
+          </div>
+        )}
+      </section>
+
       {error && (
-        <div role="alert" className="rounded-md border border-critical bg-critical/10 p-4 text-sm font-medium text-critical">
+        <div role="alert" className="rounded-md border border-critical/50 bg-critical/5 p-4 text-sm font-medium text-critical">
           {error}
         </div>
       )}
 
-      {/* Signature Moment #2 & #3: Camera Guide + Bill Scan Light Sweep */}
+      {/* Step 2: Camera Guide + Scan Sweep + Fictional Sample Bills */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-6 space-y-4">
-          <div className="relative overflow-hidden rounded-lg border-2 border-border bg-[#0D1020] aspect-[3/4] max-h-[520px] w-full flex items-center justify-center">
+          <div className="relative overflow-hidden rounded-lg border border-border bg-[#0D1020] aspect-[3/4] max-h-[500px] w-full flex items-center justify-center shadow-card">
             {scanning && scanPreview ? (
               <>
                 <img src={scanPreview} alt="Scanning bill" className="h-full w-full object-contain opacity-85" />
-                {/* Animated light sweep across the bill */}
                 <div
                   className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-transparent via-evidence/75 to-transparent animate-scan-sweep"
                   aria-hidden="true"
                 />
                 <div className="absolute inset-x-4 bottom-4 rounded-md bg-surface/95 p-3.5 shadow-card flex items-center gap-3">
                   <Loader2 className="h-5 w-5 animate-spin text-primary shrink-0" />
-                  <div className="text-sm font-semibold text-ink">
-                    Reader agent extracting fields, confidences &amp; bounding boxes…
+                  <div className="text-[13.5px] font-medium text-ink">
+                    Reader agent extracting fields for {selectedCity?.disco_code || 'DISCO'}…
                   </div>
                 </div>
               </>
             ) : cameraActive ? (
               <>
                 <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
-                {/* Edge guide overlay */}
                 <div className="pointer-events-none absolute inset-6 rounded-md border-2 border-dashed border-evidence/90" />
-                <div className="absolute bottom-4 inset-x-4 rounded-md bg-black/75 px-4 py-2.5 text-center text-sm font-semibold text-white">
+                <div className="absolute bottom-4 inset-x-4 rounded-md bg-black/75 px-4 py-2.5 text-center text-sm font-medium text-white">
                   {t('cameraGuidanceReady')}
                 </div>
               </>
             ) : (
               <div className="p-8 text-center space-y-4">
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/20 text-evidence">
-                  <Camera className="h-8 w-8" />
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-evidence">
+                  <Camera className="h-6 w-6" />
                 </div>
-                <p className="text-base font-medium text-white/90">{t('captureHint')}</p>
-                <div className="flex flex-wrap justify-center gap-3">
+                <p className="text-[15px] text-white/90">{t('captureHint')}</p>
+                <div className="flex flex-wrap justify-center gap-2.5">
                   <button
                     type="button"
                     onClick={startCamera}
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-bold text-primary-on hover:bg-primary-strong"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-primary px-5 py-2 text-[13.5px] font-medium text-primary-on hover:bg-primary-strong transition-colors"
                   >
-                    <Camera className="h-4 w-4" /> Start Camera Guide
+                    <Camera className="h-4 w-4" /> Start Camera
                   </button>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex min-h-[48px] items-center gap-2 rounded-md border border-white/30 bg-white/10 px-5 py-2.5 text-sm font-bold text-white hover:bg-white/20"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2 text-[13.5px] font-medium text-white hover:bg-white/20 transition-colors"
                   >
                     <Upload className="h-4 w-4" /> {t('uploadInstead')}
                   </button>
@@ -196,24 +290,23 @@ export const CapturePage: React.FC = () => {
             <button
               type="button"
               onClick={captureFromCamera}
-              className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-lg bg-primary text-base font-bold text-primary-on shadow-card"
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-primary text-[15px] font-medium text-primary-on shadow-card"
             >
               <Camera className="h-5 w-5" /> {t('captureBtn')}
             </button>
           )}
         </div>
 
-        {/* Fictional Sample Bills Picker (all 7 layouts) */}
+        {/* Authentic DISCO Sample Bills */}
         <div className="lg:col-span-6 space-y-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-primary" />
-            <h2 className="font-display text-lg font-bold text-ink">{t('trySampleBill')}</h2>
+          <div>
+            <h2 className="font-serif text-xl font-semibold text-ink">{t('trySampleBill')}</h2>
+            <p className="text-[13.5px] text-muted mt-0.5">
+              LESCO, IESCO &amp; K-Electric demo bills computed with real NEPRA 2026 tariffs (fictional consumers).
+            </p>
           </div>
-          <p className="text-sm text-muted">
-            Fictional Pakistani electricity bills with planted errors (C1–C7 + prompt injection test) and one clean bill.
-          </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="rounded-lg border border-border bg-surface shadow-subtle divide-y divide-border overflow-hidden">
             {samples.map((s) => {
               const isClean = (s.planted_errors || []).length === 0;
               return (
@@ -222,24 +315,26 @@ export const CapturePage: React.FC = () => {
                   type="button"
                   disabled={scanning}
                   onClick={() => submitSample(s)}
-                  className="flex flex-col justify-between rounded-md border border-border bg-surface p-3.5 text-start shadow-card transition-all hover:border-primary active:scale-[0.99] disabled:opacity-50"
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-start hover:bg-bg/70 transition-colors disabled:opacity-50"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="font-display text-sm font-bold text-ink">
+                  <div className="min-w-0">
+                    <div className="text-[14px] font-semibold text-ink capitalize truncate">
                       {s.filename.replace('.png', '').replace(/_/g, ' ')}
+                    </div>
+                    <div className="text-[12px] text-muted">
+                      {s.billing_month} · <span className="font-mono num">{s.units_billed} u</span> ·{' '}
+                      <span className="font-mono text-ink num">PKR {Number(s.total_payable).toLocaleString()}</span>
+                    </div>
+                  </div>
+                  {isClean ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-ok shrink-0">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Clean
                     </span>
-                    {isClean ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-ok" />
-                    ) : (
-                      <span className="rounded bg-critical/15 px-1.5 py-0.5 text-[11px] font-bold text-critical">
-                        {(s.planted_errors || []).join(', ')}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-2 flex items-center justify-between text-xs text-muted">
-                    <span>{s.billing_month} · <span className="num">{s.units_billed} u</span></span>
-                    <span className="font-bold text-ink num">PKR {Number(s.total_payable).toLocaleString()}</span>
-                  </div>
+                  ) : (
+                    <span className="font-mono text-[11px] font-semibold text-critical shrink-0">
+                      {(s.planted_errors || []).join(', ')}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -247,7 +342,7 @@ export const CapturePage: React.FC = () => {
         </div>
       </div>
 
-      <DisclaimerBar />
+      <DisclaimerBar rulepackLabel={selectedCity ? `${selectedCity.disco_code} · 2026.1-NEPRA` : '2026.1-NEPRA'} />
     </div>
   );
 };

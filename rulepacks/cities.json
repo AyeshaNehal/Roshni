@@ -1,0 +1,38 @@
+{
+  "verified_date": "2026-12-03",
+  "source": "NEPRA & PEPCO Official DISCO Service Jurisdictions",
+  "cities": [
+    { "city": "Karachi", "province": "Sindh", "disco_code": "KE", "disco_name": "K-Electric (KESC)", "rulepack_id": "ke_nepra_2026", "helpline": "118 / 021-99000 / SMS 8119", "featured": true },
+    { "city": "Hub", "province": "Balochistan (KE Grid)", "disco_code": "KE", "disco_name": "K-Electric (KESC)", "rulepack_id": "ke_nepra_2026", "helpline": "118 / 021-99000 / SMS 8119", "featured": false },
+
+    { "city": "Lahore", "province": "Punjab (Central)", "disco_code": "LESCO", "disco_name": "LESCO — Lahore Electric Supply Company", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / 0800-00011", "featured": true },
+    { "city": "Kasur", "province": "Punjab (Central)", "disco_code": "LESCO", "disco_name": "LESCO — Lahore Electric Supply Company", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / 0800-00011", "featured": false },
+    { "city": "Sheikhupura", "province": "Punjab (Central)", "disco_code": "LESCO", "disco_name": "LESCO — Lahore Electric Supply Company", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / 0800-00011", "featured": false },
+    { "city": "Okara", "province": "Punjab (Central)", "disco_code": "LESCO", "disco_name": "LESCO — Lahore Electric Supply Company", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / 0800-00011", "featured": false },
+    { "city": "Nankana Sahib", "province": "Punjab (Central)", "disco_code": "LESCO", "disco_name": "LESCO — Lahore Electric Supply Company", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / 0800-00011", "featured": false },
+
+    { "city": "Islamabad", "province": "ICT", "disco_code": "IESCO", "disco_name": "IESCO — Islamabad Electric Supply Company", "rulepack_id": "iesco_nepra_2026", "helpline": "118 / 0800-25534", "featured": true },
+    { "city": "Rawalpindi", "province": "Punjab (Northern)", "disco_code": "IESCO", "disco_name": "IESCO — Islamabad Electric Supply Company", "rulepack_id": "iesco_nepra_2026", "helpline": "118 / 0800-25534", "featured": true },
+    { "city": "Attock", "province": "Punjab (Northern)", "disco_code": "IESCO", "disco_name": "IESCO — Islamabad Electric Supply Company", "rulepack_id": "iesco_nepra_2026", "helpline": "118 / 0800-25534", "featured": false },
+    { "city": "Jhelum", "province": "Punjab (Northern)", "disco_code": "IESCO", "disco_name": "IESCO — Islamabad Electric Supply Company", "rulepack_id": "iesco_nepra_2026", "helpline": "118 / 0800-25534", "featured": false },
+    { "city": "Chakwal", "province": "Punjab (Northern)", "disco_code": "IESCO", "disco_name": "IESCO — Islamabad Electric Supply Company", "rulepack_id": "iesco_nepra_2026", "helpline": "118 / 0800-25534", "featured": false },
+
+    { "city": "Faisalabad", "province": "Punjab (North-Central)", "disco_code": "FESCO", "disco_name": "FESCO — Faisalabad Electric Supply Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": true },
+    { "city": "Sargodha", "province": "Punjab (North-Central)", "disco_code": "FESCO", "disco_name": "FESCO — Faisalabad Electric Supply Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": false },
+    { "city": "Jhang", "province": "Punjab (North-Central)", "disco_code": "FESCO", "disco_name": "FESCO — Faisalabad Electric Supply Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": false },
+
+    { "city": "Multan", "province": "Punjab (Southern)", "disco_code": "MEPCO", "disco_name": "MEPCO — Multan Electric Power Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": true },
+    { "city": "Bahawalpur", "province": "Punjab (Southern)", "disco_code": "MEPCO", "disco_name": "MEPCO — Multan Electric Power Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": false },
+    { "city": "Sahiwal", "province": "Punjab (Southern)", "disco_code": "MEPCO", "disco_name": "MEPCO — Multan Electric Power Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": false },
+    { "city": "Rahim Yar Khan", "province": "Punjab (Southern)", "disco_code": "MEPCO", "disco_name": "MEPCO — Multan Electric Power Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": false },
+
+    { "city": "Gujranwala", "province": "Punjab (Upper)", "disco_code": "GEPCO", "disco_name": "GEPCO — Gujranwala Electric Power Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": true },
+    { "city": "Sialkot", "province": "Punjab (Upper)", "disco_code": "GEPCO", "disco_name": "GEPCO — Gujranwala Electric Power Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": false },
+    { "city": "Gujrat", "province": "Punjab (Upper)", "disco_code": "GEPCO", "disco_name": "GEPCO — Gujranwala Electric Power Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": false },
+
+    { "city": "Hyderabad", "province": "Sindh (Lower)", "disco_code": "HESCO", "disco_name": "HESCO — Hyderabad Electric Supply Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": true },
+    { "city": "Sukkur", "province": "Sindh (Upper)", "disco_code": "SEPCO", "disco_name": "SEPCO — Sukkur Electric Power Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": false },
+    { "city": "Peshawar", "province": "Khyber Pakhtunkhwa", "disco_code": "PESCO", "disco_name": "PESCO — Peshawar Electric Supply Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": true },
+    { "city": "Quetta", "province": "Balochistan", "disco_code": "QESCO", "disco_name": "QESCO — Quetta Electric Supply Company (NEPRA Uniform)", "rulepack_id": "lesco_nepra_2026", "helpline": "118 / ccms.pitc.com.pk", "featured": true }
+  ]
+}

@@ -98,6 +98,8 @@ class BillRecord(BaseModel):
     """Persisted bill document in a household's vault."""
     id: str
     household_id: str
+    city: Optional[str] = None
+    rulepack_id: Optional[str] = None
     image_path: Optional[str] = None
     image_url: Optional[str] = None
     extraction: BillExtraction

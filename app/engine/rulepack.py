@@ -92,7 +92,7 @@ def list_rulepacks() -> list[dict[str, Any]]:
     settings = get_settings()
     items: list[dict[str, Any]] = []
     for path in sorted(settings.rulepacks_dir.glob("*.json")):
-        if path.name == "channels.json":
+        if path.name in ("channels.json", "cities.json"):
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
         rp = Rulepack.model_validate(data)
@@ -120,6 +120,22 @@ def infer_rulepack_for_disco(disco_name: Optional[str]) -> str:
     if "K-ELECTRIC" in s or "KESC" in s or "KARACHI" in s or s.strip() == "KE":
         return "ke_nepra_2026"
     return "lesco_nepra_2026"
+
+
+def load_cities() -> dict[str, Any]:
+    settings = get_settings()
+    path = settings.rulepacks_dir / "cities.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def lookup_city(city_name: Optional[str]) -> Optional[dict[str, Any]]:
+    if not city_name:
+        return None
+    target = city_name.strip().lower()
+    for item in load_cities().get("cities", []):
+        if item["city"].lower() == target:
+            return item
+    return None
 
 
 def load_channels() -> dict[str, Any]:

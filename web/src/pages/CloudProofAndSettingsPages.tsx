@@ -106,8 +106,9 @@ export const CloudProofPage: React.FC = () => {
 };
 
 export const SettingsPage: React.FC = () => {
-  const { lang, setLang, theme, setTheme, textSize, setTextSize, contrast, setContrast, t, showToast } = useAppPrefs();
+  const { lang, setLang, theme, setTheme, textSize, setTextSize, contrast, setContrast, city, setCity, t, showToast } = useAppPrefs();
   const [family, setFamily] = useState<any | null>(null);
+  const [cities, setCities] = useState<any[]>([]);
   const [memberName, setMemberName] = useState('');
   const [resetting, setResetting] = useState(false);
 
@@ -117,6 +118,7 @@ export const SettingsPage: React.FC = () => {
 
   useEffect(() => {
     loadFamily();
+    apiJson('/api/cities').then((d) => setCities(d.cities || [])).catch(() => {});
   }, []);
 
   const addFamilyMember = async (e: React.FormEvent) => {
@@ -155,6 +157,28 @@ export const SettingsPage: React.FC = () => {
       {/* Accessibility & Display */}
       <section className="rounded-lg border border-border bg-surface p-6 shadow-subtle space-y-6">
         <div className="space-y-2.5">
+          <h2 className="font-serif text-lg font-semibold text-ink">City &amp; Electricity Provider</h2>
+          <p className="text-[13px] text-muted">
+            Automatically selects K-Electric (Karachi), LESCO (Lahore), IESCO (Islamabad/Rawalpindi), FESCO, MEPCO, GEPCO, HESCO, SEPCO, PESCO, or QESCO.
+          </p>
+          <select
+            aria-label="Home city and electricity provider"
+            value={city}
+            onChange={(e) => {
+              setCity(e.target.value);
+              showToast(`City updated to ${e.target.value}`);
+            }}
+            className="w-full sm:w-auto min-h-[44px] rounded-full border border-border bg-bg px-4 text-[14px] font-medium text-ink"
+          >
+            {cities.map((c) => (
+              <option key={c.city} value={c.city}>
+                {c.city} — {c.disco_code} ({c.province})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-2.5 border-t border-border pt-5">
           <h2 className="font-serif text-lg font-semibold text-ink">Language &amp; Direction</h2>
           <div className="grid grid-cols-3 gap-2">
             {([
