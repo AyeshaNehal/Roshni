@@ -40,7 +40,7 @@ export const HomePage: React.FC = () => {
 
       {/* Primary Workspace: Voice Studio + Two Clean Actions */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7" data-tour="voice-orb">
           <MicButton billId="bill-demo-nov-red" />
         </div>
 
@@ -48,6 +48,7 @@ export const HomePage: React.FC = () => {
           {/* Primary Action: Photograph Bill */}
           <button
             type="button"
+            data-tour="capture-btn"
             onClick={() => navigate('/capture')}
             className="group flex min-h-[76px] w-full items-center justify-between gap-4 rounded-lg bg-primary px-5 py-4 text-start text-primary-on shadow-card transition-all duration-150 hover:bg-primary-strong active:scale-[0.99]"
           >
@@ -66,6 +67,7 @@ export const HomePage: React.FC = () => {
           {/* Secondary Action: Meter Check */}
           <button
             type="button"
+            data-tour="meter-btn"
             onClick={() => navigate('/meter/bill-demo-nov-red')}
             className="group flex min-h-[76px] w-full items-center justify-between gap-4 rounded-lg border border-border bg-surface px-5 py-4 text-start text-ink shadow-subtle transition-all duration-150 hover:border-primary/35 hover:shadow-card"
           >
@@ -82,7 +84,7 @@ export const HomePage: React.FC = () => {
           </button>
 
           {/* Quiet Seeded Household Strip */}
-          <div className="rounded-lg border border-border bg-surface p-5 shadow-subtle space-y-3">
+          <div data-tour="demo-bills" className="rounded-lg border border-border bg-surface p-5 shadow-subtle space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11.5px] font-semibold uppercase tracking-[0.1em] text-muted">
                 Demo Household · Khalida

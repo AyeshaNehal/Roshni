@@ -1,9 +1,10 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Cloud,
   FileCheck2,
+  HelpCircle,
   History,
   ScanLine,
   Settings,
@@ -16,6 +17,7 @@ import { useAppPrefs } from '@/hooks/useAppPrefs';
 import { apiJson, speakBrowserFallback } from '@/lib/api';
 import { RoshniLogo } from '@/components/RoshniLogo';
 import { PullCordSwitch } from '@/components/PullCordSwitch';
+import { AppTour } from '@/components/AppTour';
 
 export const DisclaimerBar: React.FC<{ rulepackLabel?: string }> = ({ rulepackLabel = 'SAMPLE v1.0.0' }) => {
   const { t } = useAppPrefs();
@@ -119,6 +121,38 @@ export const TraceSheet: React.FC = () => {
 export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { lang, setLang, theme, setTheme, textSize, setTextSize, voiceGuide, setVoiceGuide, t, toasts, dismissToast, setTraceOpen, showToast } = useAppPrefs();
   const location = useLocation();
+  const navigate = useNavigate();
+  const [tourOpen, setTourOpen] = useState(false);
+
+  // Auto-launch App Tour once on first visit to Home
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem('roshni_tour_seen') && location.pathname === '/') {
+        const timer = setTimeout(() => setTourOpen(true), 600);
+        return () => clearTimeout(timer);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const closeTour = () => {
+    setTourOpen(false);
+    try {
+      localStorage.setItem('roshni_tour_seen', 'true');
+    } catch {
+      // ignore
+    }
+  };
+
+  const startTour = () => {
+    if (location.pathname !== '/') {
+      navigate('/');
+      setTimeout(() => setTourOpen(true), 220);
+    } else {
+      setTourOpen(true);
+    }
+  };
 
   // Blind-friendly Guided Voice-Over on screen transitions
   useEffect(() => {
@@ -222,7 +256,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
           </Link>
 
           {/* Centered Minimal Desktop Nav with Sliding Pill */}
-          <nav ref={navRef} className="relative hidden md:flex items-center gap-1" aria-label="Main navigation">
+          <nav ref={navRef} data-tour="nav-bar" className="relative hidden md:flex items-center gap-1" aria-label="Main navigation">
             {pillStyle.ready && (
               <span
                 aria-hidden="true"
@@ -319,6 +353,17 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
             <button
               type="button"
+              onClick={startTour}
+              aria-label="Start interactive App Tour"
+              title="App Tour"
+              className="flex h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-[12px] font-medium text-muted hover:-translate-y-0.5 hover:border-primary/40 hover:text-primary active:scale-95 transition-all duration-200"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-primary" />
+              <span className="hidden xl:inline">App Tour</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setTraceOpen(true)}
               aria-label="Open agent trace"
               title="Agent Trace"
@@ -393,6 +438,7 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
       </div>
 
       <TraceSheet />
+      <AppTour open={tourOpen} onClose={closeTour} />
     </div>
   );
 };
