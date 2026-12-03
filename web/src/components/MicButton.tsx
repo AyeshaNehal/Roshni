@@ -1,47 +1,38 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Mic, MicOff, Volume2, FileText, Loader2, ArrowUpRight } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Volume2, FileText, ArrowUpRight } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
 import { speakBrowserFallback, streamAdvocateChat } from '@/lib/api';
+import { VoiceOrb, OrbState } from '@/components/VoiceOrb';
 
 interface MicButtonProps {
   billId?: string;
   onReply?: (text: string) => void;
 }
 
+function triggerHaptic(pattern: number | number[]): void {
+  try {
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(pattern);
+    }
+  } catch {
+    // ignore on unsupported browsers
+  }
+}
+
 export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
   const { lang, t } = useAppPrefs();
-  const [state, setState] = useState<'idle' | 'listening' | 'processing'>('idle');
+  const [state, setState] = useState<OrbState>('idle');
   const [toggleMode, setToggleMode] = useState(false);
+  const [activeStream, setActiveStream] = useState<MediaStream | null>(null);
   const [transcript, setTranscript] = useState('');
   const [reply, setReply] = useState('');
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(true);
   const [toolSteps, setToolSteps] = useState<string[]>([]);
-  const [bars, setBars] = useState<number[]>([12, 24, 36, 20, 42, 28, 16, 32, 22, 12]);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const animRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    if (state !== 'listening') {
-      if (animRef.current) cancelAnimationFrame(animRef.current);
-      return;
-    }
-    let tick = 0;
-    const loop = () => {
-      tick += 1;
-      if (tick % 4 === 0) {
-        setBars((prev) => prev.map((_, i) => 10 + Math.round(Math.abs(Math.sin(tick * 0.14 + i * 0.7)) * 34)));
-      }
-      animRef.current = requestAnimationFrame(loop);
-    };
-    animRef.current = requestAnimationFrame(loop);
-    return () => {
-      if (animRef.current) cancelAnimationFrame(animRef.current);
-    };
-  }, [state]);
 
   const askAdvocate = async (questionText: string) => {
     setState('processing');
@@ -59,6 +50,7 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
             setReply(evt.text || '');
             setAudioUrl(evt.audio_url || null);
             onReply?.(evt.text || '');
+            triggerHaptic(8);
           }
         }
       );
@@ -70,10 +62,12 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
   };
 
   const startRecording = async () => {
+    triggerHaptic(12);
     setState('listening');
     chunksRef.current = [];
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      setActiveStream(stream);
       const mr = new MediaRecorder(stream);
       mediaRecorderRef.current = mr;
       mr.ondataavailable = (e) => {
@@ -81,6 +75,7 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
       };
       mr.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop());
+        setActiveStream(null);
         const blob = new Blob(chunksRef.current, { type: 'audio/webm' });
         const fd = new FormData();
         fd.append('file', blob, 'question.webm');
@@ -94,12 +89,14 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
       };
       mr.start();
     } catch {
+      setActiveStream(null);
       setTranscript('Yeh bill itna kyun aaya?');
     }
   };
 
   const stopRecording = () => {
     if (state !== 'listening') return;
+    triggerHaptic([10, 30, 10]);
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
       mediaRecorderRef.current.stop();
     } else {
@@ -115,6 +112,7 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
   };
 
   const playReplyAudio = () => {
+    triggerHaptic(8);
     if (audioUrl && audioRef.current) {
       audioRef.current.play().catch(() => speakBrowserFallback(reply, lang));
     } else {
@@ -146,43 +144,16 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
 
   return (
     <div className="rounded-lg border border-border bg-surface p-6 sm:p-8 shadow-card space-y-6">
-      {/* Sculptural Voice Orb */}
-      <div className="flex flex-col items-center text-center space-y-4">
-        <div className="relative flex items-center justify-center py-2">
-          {state === 'idle' && (
-            <span
-              className="absolute h-24 w-24 rounded-full bg-primary/10 animate-mic-breathe"
-              aria-hidden="true"
-            />
-          )}
-          {state === 'listening' && (
-            <span
-              className="absolute h-24 w-24 rounded-full bg-critical/25 animate-mic-ripple"
-              aria-hidden="true"
-            />
-          )}
-          <button
-            type="button"
-            onPointerDown={() => !toggleMode && state === 'idle' && startRecording()}
-            onPointerUp={() => !toggleMode && state === 'listening' && stopRecording()}
-            onClick={handlePress}
-            disabled={state === 'processing'}
-            aria-label={toggleMode ? t('tapToAsk') : t('holdToAsk')}
-            className={`relative z-10 flex h-20 w-20 items-center justify-center rounded-full shadow-card transition-all duration-200 active:scale-95 ${
-              state === 'listening'
-                ? 'bg-critical text-white'
-                : 'bg-primary text-primary-on hover:bg-primary-strong'
-            }`}
-          >
-            {state === 'processing' ? (
-              <Loader2 className="h-7 w-7 animate-spin" strokeWidth={1.8} />
-            ) : state === 'listening' ? (
-              <MicOff className="h-7 w-7" strokeWidth={1.8} />
-            ) : (
-              <Mic className="h-7 w-7" strokeWidth={1.8} />
-            )}
-          </button>
-        </div>
+      {/* 60fps Voice-Reactive Orb */}
+      <div className="flex flex-col items-center text-center space-y-3">
+        <VoiceOrb
+          state={state}
+          stream={activeStream}
+          label={toggleMode ? t('tapToAsk') : t('holdToAsk')}
+          onPointerDown={() => !toggleMode && state === 'idle' && startRecording()}
+          onPointerUp={() => !toggleMode && state === 'listening' && stopRecording()}
+          onClick={handlePress}
+        />
 
         <div aria-live="polite" className="space-y-1">
           <p className="font-serif text-xl font-medium text-ink">
@@ -195,22 +166,9 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
               : t('holdToAsk')}
           </p>
           <p className="text-[13px] text-muted">
-            Ask in Urdu, Roman Urdu, or English — or tap a question below
+            Speak in Urdu, Roman Urdu, or English — the orb moves with your voice
           </p>
         </div>
-
-        {/* Live delicate waveform */}
-        {state === 'listening' && (
-          <div className="flex h-10 items-center justify-center gap-1" aria-hidden="true">
-            {bars.map((h, i) => (
-              <span
-                key={i}
-                style={{ height: `${h}px` }}
-                className="w-1 rounded-full bg-primary/80 transition-all duration-100"
-              />
-            ))}
-          </div>
-        )}
 
         {/* Delicate 2x2 prompt grid */}
         <div className="grid w-full grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
@@ -218,7 +176,10 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
             <button
               key={q}
               type="button"
-              onClick={() => askAdvocate(q)}
+              onClick={() => {
+                triggerHaptic(8);
+                askAdvocate(q);
+              }}
               disabled={state === 'processing'}
               className="group flex min-h-[44px] items-center justify-between gap-2 rounded-md border border-border bg-bg/60 px-3.5 py-2.5 text-start text-[13.5px] text-ink/90 hover:border-primary/40 hover:bg-surface transition-all"
             >
@@ -242,17 +203,11 @@ export const MicButton: React.FC<MicButtonProps> = ({ billId, onReply }) => {
       {/* Serene Advocate Reply Panel */}
       {(toolSteps.length > 0 || reply) && (
         <div className="border-t border-border pt-5 space-y-3.5">
-          {transcript && (
-            <div className="text-[13px] text-muted">
-              “{transcript}”
-            </div>
-          )}
+          {transcript && <div className="text-[13px] text-muted">“{transcript}”</div>}
 
           {reply && (
             <div className="space-y-3.5">
-              {showTranscript && (
-                <p className="text-[16px] leading-relaxed text-ink">{reply}</p>
-              )}
+              {showTranscript && <p className="text-[16px] leading-relaxed text-ink">{reply}</p>}
 
               {audioUrl && <audio ref={audioRef} src={audioUrl} preload="none" />}
 
