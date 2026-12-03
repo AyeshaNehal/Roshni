@@ -5,16 +5,15 @@ import {
   Cloud,
   FileCheck2,
   History,
-  Moon,
   ScanLine,
   Settings,
-  Sun,
   X,
   Type,
 } from 'lucide-react';
 import { useAppPrefs } from '@/hooks/useAppPrefs';
 import { apiJson } from '@/lib/api';
 import { RoshniLogo } from '@/components/RoshniLogo';
+import { PullCordSwitch } from '@/components/PullCordSwitch';
 
 export const DisclaimerBar: React.FC<{ rulepackLabel?: string }> = ({ rulepackLabel = 'SAMPLE v1.0.0' }) => {
   const { t } = useAppPrefs();
@@ -274,15 +273,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
             <button
               type="button"
-              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-              aria-label="Toggle dark mode"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-muted hover:text-ink transition-colors"
-            >
-              {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-            </button>
-
-            <button
-              type="button"
               onClick={() => setTraceOpen(true)}
               aria-label="Open agent trace"
               title="Agent Trace"
@@ -291,6 +281,11 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
               <Activity className="h-3.5 w-3.5 text-primary" />
               <span className="hidden lg:inline">Trace</span>
             </button>
+
+            <PullCordSwitch
+              theme={theme}
+              onToggle={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+            />
           </div>
         </div>
       </header>
