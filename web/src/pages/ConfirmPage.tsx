@@ -71,7 +71,7 @@ export const ConfirmPage: React.FC = () => {
       await apiJson(`/api/bills/${billId}/audit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ rulepack_id: 'sample_disco_v1' }),
+        body: JSON.stringify({}),
       });
       setProgressStep(4);
       showToast('Audit completed by deterministic engine');

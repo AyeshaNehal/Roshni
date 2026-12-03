@@ -14,8 +14,8 @@ def test_full_golden_path_api():
     assert r.status_code == 200
     assert r.json()["ok"] is True
 
-    # 2. Upload hero sample bill (continuity gap + tariff error)
-    r = client.post("/api/bills", data={"sample_filename": "bill_01_continuity_and_tariff.png", "household_id": "demo-house-1"})
+    # 2. Upload hero sample bill (LESCO continuity gap + tariff error)
+    r = client.post("/api/bills", data={"sample_filename": "bill_01_lesco_continuity_tariff.png", "household_id": "demo-house-1"})
     assert r.status_code == 200
     bill_id = r.json()["bill"]["id"]
     assert "total_payable" in r.json()["low_confidence_fields"]
@@ -25,8 +25,8 @@ def test_full_golden_path_api():
     assert r.status_code == 200
     assert r.json()["confirmed"] is True
 
-    # 4. Run deterministic audit
-    r = client.post(f"/api/bills/{bill_id}/audit", json={"rulepack_id": "sample_disco_v1"})
+    # 4. Run deterministic audit against verified NEPRA LESCO tariff
+    r = client.post(f"/api/bills/{bill_id}/audit", json={"rulepack_id": "lesco_nepra_2026"})
     assert r.status_code == 200
     audit = r.json()["audit"]
     assert audit["verdict"] == "Ghalat"

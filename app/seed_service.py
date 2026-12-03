@@ -77,7 +77,7 @@ def seed_demo_household(clear_first: bool = True) -> dict[str, Any]:
     base_ts = datetime(2025, 12, 5, 10, 0, 0)
     saved_history: list[BillRecord] = []
     for idx, hb in enumerate(seed["history_bills"]):
-        img_rel = f"sample_bills/{hb['filename']}" if hb.get("filename") else "sample_bills/bill_02_clean.png"
+        img_rel = f"sample_bills/{hb['filename']}" if hb.get("filename") else "sample_bills/bill_02_lesco_clean.png"
         bill = BillRecord(
             id=hb["id"],
             household_id=household.id,
@@ -90,9 +90,9 @@ def seed_demo_household(clear_first: bool = True) -> dict[str, Any]:
         store.save_bill(bill)
         saved_history.append(bill)
 
-    # Audit clean October bill
+    # Audit clean October bill using verified LESCO NEPRA tariff
     oct_bill = saved_history[-1]
-    oct_audit = run_audit(oct_bill, previous_bills=saved_history[:-1])
+    oct_audit = run_audit(oct_bill, rulepack_id="lesco_nepra_2026", previous_bills=saved_history[:-1])
     store.save_audit(oct_audit)
 
     # Save November Hero Red Bill (bill-demo-nov-red)
@@ -122,8 +122,8 @@ def seed_demo_household(clear_first: bool = True) -> dict[str, Any]:
     )
     store.save_meter_reading(oct_meter)
 
-    # Run deterministic audit on Nov Red Bill (without impossible meter yet, so user can trigger Meter Check live!)
-    nov_audit = run_audit(nov_bill, previous_bills=saved_history)
+    # Run deterministic audit on Nov Red Bill using verified LESCO NEPRA tariff
+    nov_audit = run_audit(nov_bill, rulepack_id="lesco_nepra_2026", previous_bills=saved_history)
     store.save_audit(nov_audit)
 
     # Create pre-seeded case with hash-chained ledger entries

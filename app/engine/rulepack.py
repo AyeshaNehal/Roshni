@@ -42,11 +42,13 @@ class FixedCharges(BaseModel):
 
 class Rulepack(BaseModel):
     id: str
+    disco_code: Optional[str] = None
     name: str
     is_sample: bool = True
     label: str = "SAMPLE"
     version: str
     effective_date: str
+    verified_date: Optional[str] = None
     source_url: str
     disclaimer: str
     currency: str = "PKR"
@@ -84,6 +86,40 @@ def load_rulepack(rulepack_id: str = "sample_disco_v1") -> Rulepack:
     rp = Rulepack.model_validate(data)
     _CACHE[rp.id] = rp
     return rp
+
+
+def list_rulepacks() -> list[dict[str, Any]]:
+    settings = get_settings()
+    items: list[dict[str, Any]] = []
+    for path in sorted(settings.rulepacks_dir.glob("*.json")):
+        if path.name == "channels.json":
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        rp = Rulepack.model_validate(data)
+        _CACHE[rp.id] = rp
+        items.append({
+            "id": rp.id,
+            "disco_code": rp.disco_code or "SAMPLE",
+            "name": rp.name,
+            "label": rp.label,
+            "version": rp.version,
+            "effective_date": rp.effective_date,
+            "verified_date": rp.verified_date,
+            "source_url": rp.source_url,
+            "is_sample": rp.is_sample,
+        })
+    return items
+
+
+def infer_rulepack_for_disco(disco_name: Optional[str]) -> str:
+    s = (disco_name or "").upper()
+    if "LESCO" in s or "LAHORE" in s:
+        return "lesco_nepra_2026"
+    if "IESCO" in s or "ISLAMABAD" in s:
+        return "iesco_nepra_2026"
+    if "K-ELECTRIC" in s or "KESC" in s or "KARACHI" in s or s.strip() == "KE":
+        return "ke_nepra_2026"
+    return "lesco_nepra_2026"
 
 
 def load_channels() -> dict[str, Any]:

@@ -27,6 +27,17 @@ def _mask_consumer(num: Optional[str]) -> str:
     return "••••-••" + s[-4:]
 
 
+def _resolve_disco_key(disco_name: Optional[str]) -> Optional[str]:
+    s = (disco_name or "").upper()
+    if "LESCO" in s or "LAHORE" in s:
+        return "LESCO"
+    if "IESCO" in s or "ISLAMABAD" in s:
+        return "IESCO"
+    if "K-ELECTRIC" in s or "KESC" in s or "KARACHI" in s or s.strip() == "KE":
+        return "KE"
+    return None
+
+
 def build_complaint_texts(
     case: CaseRecord,
     bill: BillRecord,
@@ -34,8 +45,13 @@ def build_complaint_texts(
     escalation_level: int = 1,
 ) -> dict[str, Any]:
     channels = load_channels()
-    level_cfg = next((l for l in channels["levels"] if l["level"] == escalation_level), channels["levels"][0])
     ext = bill.extraction
+    disco_key = _resolve_disco_key(ext.disco_name.value)
+    by_disco = channels.get("by_disco", {})
+    if disco_key and disco_key in by_disco:
+        level_cfg = by_disco[disco_key]["level1" if escalation_level == 1 else "level2"]
+    else:
+        level_cfg = next((l for l in channels["levels"] if l["level"] == escalation_level), channels["levels"][0])
     masked_no = _mask_consumer(ext.consumer_number.value)
     month = ext.billing_month.value or "Current Cycle"
     total = ext.total_payable.value or "0.00"

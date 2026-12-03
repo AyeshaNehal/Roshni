@@ -31,7 +31,7 @@ export const HistoryPage: React.FC = () => {
           ac_hours_delta: acDelta,
           units_saved_per_day: unitsSaved,
           days_in_cycle: 30,
-          rulepack_id: 'sample_disco_v1',
+          rulepack_id: 'lesco_nepra_2026',
         }),
       })
         .then(setWhatIf)

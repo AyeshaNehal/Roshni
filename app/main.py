@@ -22,7 +22,7 @@ from app.agents.reader import (
 )
 from app.config import BASE_DIR, get_settings
 from app.engine.audit import compute_what_if, run_audit
-from app.engine.rulepack import load_channels, load_rulepack
+from app.engine.rulepack import infer_rulepack_for_disco, list_rulepacks, load_channels, load_rulepack
 from app.engine.slabguard import compute_slab_guard
 from app.engine.trend import compute_trend
 from app.models import (
@@ -83,6 +83,11 @@ def health() -> dict[str, Any]:
         "model_smart": settings.model_smart,
         "live_voice_enabled": settings.enable_live_voice,
     }
+
+
+@app.get("/api/rulepacks")
+def get_rulepacks() -> dict[str, Any]:
+    return {"rulepacks": list_rulepacks(), "channels": load_channels()}
 
 
 @app.get("/api/samples")
@@ -275,7 +280,7 @@ def audit_bill(bid: str, payload: dict[str, Any] = Body(default={})) -> dict[str
     if not bill:
         raise HTTPException(status_code=404, detail="Bill not found")
 
-    rulepack_id = payload.get("rulepack_id", "sample_disco_v1")
+    rulepack_id = payload.get("rulepack_id") or infer_rulepack_for_disco(bill.extraction.disco_name.value)
     t0 = time.perf_counter()
     prior_bills = [b for b in store.list_bills(bill.household_id) if b.id != bid and b.created_at <= bill.created_at]
     meters = store.list_meter_readings(bill.household_id, bill_id=bid)

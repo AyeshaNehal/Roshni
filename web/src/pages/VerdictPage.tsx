@@ -27,7 +27,24 @@ export const VerdictPage: React.FC = () => {
   const [activeFindingId, setActiveFindingId] = useState<string | null>(null);
   const [showWorking, setShowWorking] = useState(false);
   const [openingCase, setOpeningCase] = useState(false);
+  const [switchingPack, setSwitchingPack] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const switchRulepack = async (rpId: string) => {
+    if (!billId) return;
+    setSwitchingPack(true);
+    try {
+      const audResp = await apiJson(`/api/bills/${billId}/audit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rulepack_id: rpId }),
+      });
+      setAudit(audResp.audit);
+      showToast(`Recomputed with ${audResp.audit.rulepack_name}`);
+    } finally {
+      setSwitchingPack(false);
+    }
+  };
 
   useEffect(() => {
     if (!billId) return;
@@ -119,10 +136,35 @@ export const VerdictPage: React.FC = () => {
           <div className="flex-1 text-center md:text-start space-y-3">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 text-[12px] text-muted">
               <span className="font-medium text-ink">
-                {bill.extraction?.billing_month?.value || 'Electricity Bill'}
+                {bill.extraction?.disco_name?.value || 'DISCO'} · {bill.extraction?.billing_month?.value || 'Electricity Bill'}
               </span>
               <span>·</span>
-              <span className="font-mono">{audit.rulepack_version}</span>
+              <span className="font-mono text-ok font-medium">
+                {audit.rulepack_is_sample ? 'SAMPLE' : 'NEPRA Verified'} ({audit.rulepack_version})
+              </span>
+            </div>
+
+            {/* Live DISCO Tariff Switcher (LESCO / IESCO / K-Electric) */}
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-1.5 pt-0.5">
+              {([
+                ['lesco_nepra_2026', 'LESCO'],
+                ['iesco_nepra_2026', 'IESCO'],
+                ['ke_nepra_2026', 'K-Electric'],
+              ] as const).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  disabled={switchingPack}
+                  onClick={() => switchRulepack(id)}
+                  className={`rounded-full px-3 py-1 text-[11.5px] font-medium border transition-colors ${
+                    audit.rulepack_id === id
+                      ? 'border-primary bg-primary-tint text-primary'
+                      : 'border-border bg-bg text-muted hover:text-ink'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
 
             <div className="flex flex-wrap items-baseline justify-center md:justify-start gap-4">

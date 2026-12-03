@@ -1,0 +1,41 @@
+{
+  "id": "iesco_nepra_2026",
+  "disco_code": "IESCO",
+  "name": "IESCO Domestic Tariff (NEPRA Uniform)",
+  "is_sample": false,
+  "label": "NEPRA VERIFIED · IESCO",
+  "version": "2026.1-NEPRA",
+  "effective_date": "2026-07-01",
+  "verified_date": "2026-12-03",
+  "source_url": "https://iesco.com.pk/",
+  "disclaimer": "Based on NEPRA Uniform Domestic Tariff Schedule for XWDISCOs (IESCO). Verify monthly FCA/QTA notifications on your official bill.",
+  "currency": "PKR",
+  "tolerance_pkr": "1.00",
+  "normal_billing_days": { "min": 28, "max": 33 },
+  "spike_threshold_ratio": "1.35",
+  "meter_implausible_daily_multiplier": "2.5",
+  "categories": ["Domestic Unprotected (A-1a)", "Domestic Protected (<=200 kWh for 6 mo)"],
+  "slabs": [
+    { "min_units": 1, "max_units": 100, "rate_pkr": "22.44", "label": "Slab 1 (1–100 units · Unprotected)" },
+    { "min_units": 101, "max_units": 200, "rate_pkr": "28.91", "label": "Slab 2 (101–200 units)" },
+    { "min_units": 201, "max_units": 300, "rate_pkr": "33.10", "label": "Slab 3 (201–300 units)" },
+    { "min_units": 301, "max_units": 400, "rate_pkr": "37.99", "label": "Slab 4 (301–400 units)" },
+    { "min_units": 401, "max_units": 500, "rate_pkr": "40.22", "label": "Slab 5 (401–500 units)" },
+    { "min_units": 501, "max_units": 600, "rate_pkr": "41.62", "label": "Slab 6 (501–600 units)" },
+    { "min_units": 601, "max_units": 700, "rate_pkr": "41.85", "label": "Slab 7 (601–700 units)" },
+    { "min_units": 701, "max_units": null, "rate_pkr": "47.20", "label": "Slab 8 (701+ units)" }
+  ],
+  "slab_thresholds": [100, 200, 300, 400, 500, 600, 700],
+  "per_unit_adjustments": [
+    { "id": "fca", "name": "Fuel Cost Adjustment (FCA)", "rate_pkr": "2.50" },
+    { "id": "qta", "name": "Quarterly Tariff Adjustment (QTA)", "rate_pkr": "1.75" }
+  ],
+  "fixed_charges": {
+    "base_pkr": "400.00",
+    "tv_fee_pkr": "35.00"
+  },
+  "taxes": [
+    { "id": "electricity_duty", "name": "Electricity Duty", "rate_percent": "1.5", "base": "energy_charge" },
+    { "id": "gst", "name": "General Sales Tax (GST)", "rate_percent": "18.0", "base": "energy_plus_adjustments_plus_fixed" }
+  ]
+}
