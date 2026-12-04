@@ -1,7 +1,7 @@
 # Roshni (روشنی) — Voice-First Electricity Bill Auditor & Consumer Advocate
 
 **DevFest Pakistan 2026 Buildathon** · Theme: **Agents of Change**  
-**Live Deployed URL (Cloud Run):** https://roshni-192003705291.us-central1.run.app  
+**Live Deployed URL (Cloud Run):** https://roshni-app-192003705291.us-central1.run.app  
 **GCP Project:** `gdp-event-y7ljjk` (Vertex AI `gemini-3-flash-preview`, Cloud Run, Firestore, Cloud Storage, Cloud TTS `ur-IN-Wavenet-A`, Cloud Scheduler, Secret Manager)  
 *Target Awards:* Main Prize · Best Local Solution · Best Accessibility & Inclusion
 
